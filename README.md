@@ -100,3 +100,12 @@
 3. Khi Admin lưu cấu hình quyền module cho một tài khoản, các quyền tương ứng trở thành cấu hình riêng của tài khoản đó. Tài khoản chưa có cấu hình riêng vẫn giữ hành vi tương thích Admin/Editor/Viewer hiện tại.
 4. Quyền **Xuất** được lưu trong `module_permissions`, nhưng cần nối với từng nút xuất dữ liệu trên giao diện. RLS không có quyền xuất riêng; dữ liệu xuất vẫn phụ thuộc quyền đọc của module.
 5. Sau khi chạy migration, kiểm thử bằng tài khoản Admin, Editor và Viewer; đặc biệt thử gọi API trực tiếp khi quyền Xem/Thêm/Sửa/Xóa bị tắt. Không chỉ dựa vào việc ẩn nút trên giao diện.
+
+
+### 6. Nền tảng quản lý nhân sự và cơ cấu tổ chức
+1. Chạy migration `supabase/migrations/20261211_hr_management_foundation.sql` trong Supabase SQL Editor.
+2. Chạy tiếp `supabase/migrations/20261211_seed_company_org_structure.sql` để tạo 1 Cơ quan và 3 Xí nghiệp cùng các phòng/bộ phận lấy từ danh sách nhân sự đã cung cấp.
+3. Mở **Nhân sự** sau khi đăng nhập. Admin/Editor có thể thêm, sửa, ngừng hoạt động/kích hoạt hồ sơ; Viewer chỉ xem.
+4. Phạm vi BHLĐ được bật/tắt ở cấp phòng/bộ phận. Tắt phạm vi không xóa nhân viên hoặc lịch sử.
+5. Thay đổi đơn vị/phòng ban được ghi vào `employee_assignment_history`. Hồ sơ nhân viên dùng mã nhân viên duy nhất; không xóa vật lý nhân viên đã có dữ liệu nghiệp vụ.
+6. Danh sách nhân viên cá nhân chưa được đưa vào repository để tránh công khai dữ liệu nội bộ. Việc nhập 394 hồ sơ sẽ thực hiện trực tiếp qua chức năng nhập dữ liệu an toàn sau khi hoàn thiện ánh xạ cột.
