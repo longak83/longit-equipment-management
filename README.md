@@ -109,3 +109,12 @@
 4. Phạm vi BHLĐ được bật/tắt ở cấp phòng/bộ phận. Tắt phạm vi không xóa nhân viên hoặc lịch sử.
 5. Thay đổi đơn vị/phòng ban được ghi vào `employee_assignment_history`. Hồ sơ nhân viên dùng mã nhân viên duy nhất; không xóa vật lý nhân viên đã có dữ liệu nghiệp vụ.
 6. Danh sách nhân viên cá nhân chưa được đưa vào repository để tránh công khai dữ liệu nội bộ. Việc nhập 394 hồ sơ sẽ thực hiện trực tiếp qua chức năng nhập dữ liệu an toàn sau khi hoàn thiện ánh xạ cột.
+
+
+### 7. Nhập danh sách nhân sự từ Excel
+1. Chạy migration `supabase/migrations/20261212_hr_integrity_and_assignment_history.sql` sau hai migration nhân sự ở mục 6.
+2. Đăng nhập Admin/Editor, mở **Nhân sự**, chọn tệp Excel/CSV và bấm **Xem trước & kiểm tra**.
+3. Tệp cần có các cột tối thiểu: **Mã nhân viên, Họ và tên, Đơn vị, Phòng/Bộ phận**. Các cột Chức vụ, Phân loại lao động, Ngày vào làm là tùy chọn.
+4. Chỉ các dòng hợp lệ mới được nhập. Mã nhân viên đã có sẽ cập nhật thông tin; mã mới sẽ tạo hồ sơ mới. Người không có trong tệp không bị xóa hoặc tự động nghỉ việc. Trạng thái đang làm/ngừng hoạt động hiện có được giữ nguyên khi cập nhật.
+5. Hệ thống kiểm tra đơn vị và phòng/bộ phận có khớp nhau; lịch sử điều chuyển được ghi tự động trong cùng giao dịch cập nhật hồ sơ.
+6. Chỉ nhập dữ liệu cần thiết cho quản lý BHLĐ. Không đưa CCCD, địa chỉ, số điện thoại, email cá nhân, thông tin BHXH hoặc dữ liệu nhạy cảm vào tệp nhập.
