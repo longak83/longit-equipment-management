@@ -917,7 +917,7 @@ function editEmployee(id){const e=employeeRowsCache.find(x=>x.id===id);if(e)open
 async function toggleEmployeeStatus(id){const e=employeeRowsCache.find(x=>x.id===id);if(!e)return;const next=e.employment_status==='active'?'inactive':'active';if(!confirm((next==='inactive'?'Ngừng hoạt động':'Kích hoạt lại')+' nhân viên '+e.full_name+'? Hồ sơ và lịch sử vẫn được giữ.'))return;const {error}=await client.from('employees').update({employment_status:next,employment_end_date:next==='inactive'?new Date().toISOString().slice(0,10):null}).eq('id',id);if(error){toast('Không cập nhật được: '+error.message);return}await loadEmployees();toast('Đã cập nhật trạng thái nhân viên.')}
 
 let employeeImportPrepared=[];
-function normEmployeeHeader(v){return String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function normEmployeeHeader(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]/g,'')}
 function pickEmployeeColumn(headers,aliases){const a=aliases.map(normEmployeeHeader);return headers.find(h=>a.includes(normEmployeeHeader(h)))||null}
 function resolveOrgUnit(v){const x=String(v||'').trim().toLowerCase();return employeeOrgs.find(o=>o.code.toLowerCase()===x||o.name.toLowerCase()===x||o.name.toLowerCase().includes(x)||x.includes(o.code.toLowerCase())||(o.code==='CQ'&&x.includes('co quan'))||(o.code==='SG'&&x.includes('sai gon'))||(o.code==='TH'&&x.includes('thuan hai'))||(o.code==='PK'&&x.includes('phu khanh')))||null}
 function resolveDepartment(orgId,v){const x=String(v||'').trim().toLowerCase();if(!x)return null;return employeeDepartments.find(d=>d.org_unit_id===orgId&&(d.name.trim().toLowerCase()===x||d.name.toLowerCase().includes(x)||x.includes(d.name.toLowerCase())))||null}
@@ -936,7 +936,7 @@ $('previewEmployeeImport').addEventListener('click',async()=>{
    dept:pickEmployeeColumn(headers,['Phòng ban','Phòng/Bộ phận','Bộ phận','Tổ/Trạm/Cung','Phòng','Department']),
    title:pickEmployeeColumn(headers,['Chức vụ','Chức danh','Job Title']),
    labor:pickEmployeeColumn(headers,['Phân loại lao động','Loại lao động','Labor Classification']),
-   hire:pickEmployeeColumn(headers,['Ngày vào làm','Ngày vào công ty','Ngày vào DS','Hire Date'])
+   hire:pickEmployeeColumn(headers,['Ngày vào làm','Ngày vào','Ngày vào công ty','Ngày vào DS','Hire Date'])
   };
   if(!cols.code||!cols.name||!cols.org||!cols.dept)throw new Error('Thiếu cột bắt buộc. Cần nhận diện được: Mã nhân viên, Họ và tên, Đơn vị, Phòng/Bộ phận. Các tiêu đề hiện có: '+headers.join(', '));
   const seen=new Set();
