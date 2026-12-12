@@ -959,7 +959,7 @@ $('commitEmployeeImport').addEventListener('click',async()=>{
  $('commitEmployeeImport').disabled=true;
  let done=0;
  for(let i=0;i<rows.length;i+=100){
-  const batch=rows.slice(i,i+100).map(({rowNo,errors,...r})=>({...r,employment_status:'active'}));
+  const batch=rows.slice(i,i+100).map(({rowNo,errors,...r})=>r);
   const {error}=await client.from('employees').upsert(batch,{onConflict:'employee_code'});
   if(error){toast('Dừng tại lô '+(Math.floor(i/100)+1)+': '+error.message+'; đã xử lý '+done+' hồ sơ.');$('commitEmployeeImport').disabled=false;await loadEmployees();return}
   done+=batch.length;
