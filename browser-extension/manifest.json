@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "ERP TTTH Sài Gòn – Read-only Bridge",
+  "version": "0.1.0",
+  "description": "Chuyển tiếp dữ liệu nhân sự đã lọc từ phiên ERP đang đăng nhập sang Quản trị hành chính; không lưu token.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://erp.ttthsaigon.vn/*",
+    "https://longak83.github.io/longit-equipment-management/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://erp.ttthsaigon.vn/*"
+      ],
+      "js": [
+        "erp-content.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://erp.ttthsaigon.vn/*"
+      ],
+      "js": [
+        "erp-main.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://longak83.github.io/longit-equipment-management/*"
+      ],
+      "js": [
+        "app-content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
