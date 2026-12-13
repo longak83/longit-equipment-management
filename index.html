@@ -1233,11 +1233,11 @@ async function loadPpePlanCalculation(){
   ppePlanCalcRows=items.map(item=>{
    const breakdown=snaps.filter(n=>n.item_id===item.id).map(n=>{
     const count=counts.get(n.group_code)||0,rule=n.allocation_rule||'quarterly';
-    const manual=rule==='manual'||rule==='biennial_rotation'||Number(n.cycle_years)>1;
+    const manual=rule==='manual'||rule==='biennial_rotation'||Number(n.cycle_years)>1||Number(n.allowance)===0.5;
     const per=manual?null:ppeQuarterAllowance(item,n,q);
     return {group_code:n.group_code,allowance:Number(n.allowance),count,manual,quantity:per===null?null:per*count};
    });
-   const hasManual=breakdown.some(x=>x.manual);
+   const hasManual=breakdown.some(x=>x.manual)||breakdown.length===0;
    const suggested=hasManual?null:breakdown.reduce((s,x)=>s+(x.quantity||0),0);
    const override=ppePlanItemQuantities.has(item.id)?ppePlanItemQuantities.get(item.id):null;
    return {item_id:item.id,name:item.item_name,unit:item.unit,price:Number(saved.get(item.id).unit_price||0),breakdown,hasManual,suggested,quantity:override===null?suggested:override};
