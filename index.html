@@ -1077,10 +1077,18 @@ async function loadPpeAnnualReport(){
   const draftCount=plans.filter(x=>x.status==='draft').length;
   summary.innerHTML='<div class="stat"><div><div class="label">KẾ HOẠCH</div><div class="num">'+plans.length+'</div><div class="sub">'+draftCount+' bản nháp</div></div></div><div class="stat"><div><div class="label">MẶT HÀNG</div><div class="num">'+itemCount+'</div><div class="sub">Có số lượng đã lưu</div></div></div><div class="stat"><div><div class="label">DÒNG DỮ LIỆU</div><div class="num">'+rows.length+'</div><div class="sub">Theo mặt hàng, quý và đơn vị</div></div></div><div class="stat"><div><div class="label">KINH PHÍ DỰ KIẾN</div><div class="num">'+money(totalCost)+'</div><div class="sub">Đồng</div></div></div>';
   const itemMap=new Map();
-  rows.forEach(x=>{const k=x.item_id;if(!itemMap.has(k))itemMap.set(k,{item:x.item,unit:x.unit,price:x.price,q:[0,0,0,0],cost:0});const r=itemMap.get(k);r.q[x.quarter-1]+=x.quantity;r.cost+=x.quantity*x.price});
-  itemsHost.innerHTML=itemMap.size?'<table><thead><tr><th>Mặt hàng</th><th>ĐVT</th><th>Đơn giá</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Tổng năm</th><th>Thành tiền</th></tr></thead><tbody>'+Array.from(itemMap.values()).map(x=>'<tr><td><b>'+esc(x.item)+'</b></td><td>'+esc(x.unit)+'</td><td>'+money(x.price)+'</td>'+x.q.map(v=>'<td>'+money(v)+'</td>').join('')+'<td><b>'+money(x.q.reduce((s,v)=>s+v,0))+'</b></td><td>'+money(x.cost)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">Có kế hoạch nhưng chưa có số lượng nào được lưu.</div>';
-  const unitMap=new Map();rows.forEach(x=>{const k=(x.org_unit_id||'none')+'|'+x.item_id;if(!unitMap.has(k))unitMap.set(k,{name:x.org_unit,item:x.item,unit:x.unit,q:0,cost:0});const u=unitMap.get(k);u.q+=x.quantity;u.cost+=x.quantity*x.price});
-  unitsHost.innerHTML=unitMap.size?'<table><thead><tr><th>Đơn vị</th><th>Mặt hàng</th><th>ĐVT</th><th>Tổng số lượng năm</th><th>Kinh phí dự kiến</th></tr></thead><tbody>'+Array.from(unitMap.values()).sort((a,b)=>a.name.localeCompare(b.name,'vi')||a.item.localeCompare(b.item,'vi')).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.item)+'</td><td>'+esc(x.unit)+'</td><td>'+money(x.q)+'</td><td>'+money(x.cost)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">Chưa có phân bổ theo đơn vị.</div>';
+  rows.forEach(x=>{
+   const k=x.item_id+'|'+x.unit;
+   if(!itemMap.has(k))itemMap.set(k,{item:x.item,unit:x.unit,prices:new Set(),q:[0,0,0,0],cost:0});
+   const r=itemMap.get(k);r.prices.add(x.price);r.q[x.quarter-1]+=x.quantity;r.cost+=x.quantity*x.price;
+  });
+  itemsHost.innerHTML=itemMap.size?'<table><thead><tr><th>Mặt hàng</th><th>ĐVT</th><th>Đơn giá</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Tổng năm</th><th>Thành tiền</th></tr></thead><tbody>'+Array.from(itemMap.values()).map(x=>'<tr><td><b>'+esc(x.item)+'</b></td><td>'+esc(x.unit)+'</td><td>'+(x.prices.size===1?money(Array.from(x.prices)[0]):'Nhiều mức giá')+'</td>'+x.q.map(v=>'<td>'+money(v)+'</td>').join('')+'<td><b>'+money(x.q.reduce((s,v)=>s+v,0))+'</b></td><td>'+money(x.cost)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">Có kế hoạch nhưng chưa có số lượng nào được lưu.</div>';
+  const unitMap=new Map();rows.forEach(x=>{
+   const k=(x.org_unit_id||'none')+'|'+x.item_id+'|'+x.unit;
+   if(!unitMap.has(k))unitMap.set(k,{name:x.org_unit,item:x.item,unit:x.unit,q:0,cost:0});
+   const u=unitMap.get(k);u.q+=x.quantity;u.cost+=x.quantity*x.price;
+  });
+  unitsHost.innerHTML=unitMap.size?'<table><thead><tr><th>Đơn vị</th><th>Mặt hàng</th><th>ĐVT</th><th>Tổng số lượng năm</th><th>Kinh phí dự kiến</th></tr></thead><tbody>'+Array.from(unitMap.values()).sort((a,b)=>a.name.localeCompare(b.name,'vi')||a.item.localeCompare(b.item,'vi')||a.unit.localeCompare(b.unit,'vi')).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.item)+'</td><td>'+esc(x.unit)+'</td><td>'+money(x.q)+'</td><td>'+money(x.cost)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">Chưa có phân bổ theo đơn vị.</div>';
   plansHost.innerHTML='<table><thead><tr><th>Quý</th><th>Kế hoạch</th><th>Trạng thái</th><th>Cập nhật</th></tr></thead><tbody>'+plans.map(x=>'<tr><td>Q'+x.plan_quarter+'</td><td>'+esc(x.plan_name)+'</td><td>'+esc(x.status==='draft'?'Bản nháp':x.status)+'</td><td>'+(x.updated_at?new Date(x.updated_at).toLocaleDateString('vi-VN'):'—')+'</td></tr>').join('')+'</tbody></table>';
  }catch(error){summary.innerHTML='<div class="empty">Không tải được báo cáo: '+esc(error.message||error)+'</div>';itemsHost.innerHTML=unitsHost.innerHTML=plansHost.innerHTML=''}
 }
@@ -1088,8 +1096,16 @@ function exportPpeAnnualReport(){
  if(!window.XLSX){toast('Thư viện Excel chưa sẵn sàng.');return}
  if(!ppeAnnualPlanRows.length){toast('Chưa có dữ liệu để xuất.');return}
  const year=$('ppeAnnualYear').value;
- const itemRows=Array.from(ppeAnnualRows.reduce((m,x)=>{const k=x.item_id;if(!m.has(k))m.set(k,{item:x.item,unit:x.unit,price:x.price,q:[0,0,0,0],cost:0});const r=m.get(k);r.q[x.quarter-1]+=x.quantity;r.cost+=x.quantity*x.price;return m},new Map()).values()).map(x=>({'Mặt hàng':x.item,'ĐVT':x.unit,'Đơn giá':x.price,'Q1':x.q[0],'Q2':x.q[1],'Q3':x.q[2],'Q4':x.q[3],'Tổng năm':x.q.reduce((s,v)=>s+v,0),'Thành tiền':x.cost}));
- const unitRows=Array.from(ppeAnnualRows.reduce((m,x)=>{const k=(x.org_unit_id||'none')+'|'+x.item_id;if(!m.has(k))m.set(k,{unit:x.org_unit,item:x.item,measure:x.unit,quantity:0,cost:0});const r=m.get(k);r.quantity+=x.quantity;r.cost+=x.quantity*x.price;return m},new Map()).values()).map(x=>({'Đơn vị':x.unit,'Mặt hàng':x.item,'ĐVT':x.measure,'Tổng số lượng':x.quantity,'Kinh phí':x.cost}));
+ const itemRows=Array.from(ppeAnnualRows.reduce((m,x)=>{
+  const k=x.item_id+'|'+x.unit;
+  if(!m.has(k))m.set(k,{item:x.item,unit:x.unit,prices:new Set(),q:[0,0,0,0],cost:0});
+  const r=m.get(k);r.prices.add(x.price);r.q[x.quarter-1]+=x.quantity;r.cost+=x.quantity*x.price;return m;
+ },new Map()).values()).map(x=>({'Mặt hàng':x.item,'ĐVT':x.unit,'Đơn giá':x.prices.size===1?Array.from(x.prices)[0]:'Nhiều mức giá','Q1':x.q[0],'Q2':x.q[1],'Q3':x.q[2],'Q4':x.q[3],'Tổng năm':x.q.reduce((s,v)=>s+v,0),'Thành tiền':x.cost}));
+ const unitRows=Array.from(ppeAnnualRows.reduce((m,x)=>{
+  const k=(x.org_unit_id||'none')+'|'+x.item_id+'|'+x.unit;
+  if(!m.has(k))m.set(k,{unit:x.org_unit,item:x.item,measure:x.unit,quantity:0,cost:0});
+  const r=m.get(k);r.quantity+=x.quantity;r.cost+=x.quantity*x.price;return m;
+ },new Map()).values()).map(x=>({'Đơn vị':x.unit,'Mặt hàng':x.item,'ĐVT':x.measure,'Tổng số lượng':x.quantity,'Kinh phí':x.cost}));
  const planRows=ppeAnnualPlanRows.map(x=>({'Quý':'Q'+x.plan_quarter,'Kế hoạch':x.plan_name,'Trạng thái':x.status,'Cập nhật':x.updated_at||''}));
  const wb=XLSX.utils.book_new();[['Theo mặt hàng',itemRows],['Theo đơn vị',unitRows],['Kế hoạch',planRows]].forEach(([name,data])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),name));
  XLSX.writeFile(wb,'Tong_hop_BHLD_'+year+'.xlsx');
