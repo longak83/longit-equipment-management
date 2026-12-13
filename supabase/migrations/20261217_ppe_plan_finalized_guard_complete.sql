@@ -16,6 +16,12 @@ declare
   v_new_status text;
 begin
   if tg_table_name = 'ppe_plans' then
+    if tg_op = 'INSERT' then
+      if new.status = 'finalized' then
+        raise exception 'Không thể tạo trực tiếp kế hoạch BHLĐ ở trạng thái đã chốt.';
+      end if;
+      return new;
+    end if;
     if tg_op = 'DELETE' then
       if old.status = 'finalized' then
         raise exception 'Không thể xóa kế hoạch BHLĐ đã chốt.';
@@ -51,7 +57,7 @@ $$;
 
 drop trigger if exists ppe_plans_finalized_guard on public.ppe_plans;
 create trigger ppe_plans_finalized_guard
-before update or delete on public.ppe_plans
+before insert or update or delete on public.ppe_plans
 for each row execute function public.ppe_prevent_finalized_plan_mutation();
 
 drop trigger if exists ppe_plan_snapshots_finalized_guard on public.ppe_plan_item_snapshots;
