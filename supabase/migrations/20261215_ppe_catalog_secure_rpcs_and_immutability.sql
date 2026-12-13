@@ -226,10 +226,8 @@ security definer
 set search_path = pg_catalog, public
 as $$
 declare
-  v_old_plan_id uuid;
-  v_new_plan_id uuid;
-  v_old_status text;
-  v_new_status text;
+  v_plan_id uuid;
+  v_status text;
 begin
   if tg_table_name = 'ppe_plans' then
     if tg_op = 'DELETE' then
@@ -244,20 +242,10 @@ begin
     return new;
   end if;
 
-  if tg_op <> 'INSERT' then
-    v_old_plan_id := old.plan_id;
-    select status into v_old_status from public.ppe_plans where id = v_old_plan_id;
-    if v_old_status = 'finalized' then
-      raise exception 'Không thể sửa hoặc xóa dữ liệu thuộc kế hoạch BHLĐ đã chốt.';
-    end if;
-  end if;
-
-  if tg_op <> 'DELETE' then
-    v_new_plan_id := new.plan_id;
-    select status into v_new_status from public.ppe_plans where id = v_new_plan_id;
-    if v_new_status = 'finalized' then
-      raise exception 'Không thể thêm hoặc chuyển dữ liệu vào kế hoạch BHLĐ đã chốt.';
-    end if;
+  v_plan_id := case when tg_op = 'DELETE' then old.plan_id else new.plan_id end;
+  select status into v_status from public.ppe_plans where id = v_plan_id;
+  if v_status = 'finalized' then
+    raise exception 'Không thể thêm, sửa hoặc xóa snapshot của kế hoạch BHLĐ đã chốt.';
   end if;
 
   if tg_op = 'DELETE' then return old; end if;
@@ -275,10 +263,8 @@ create trigger ppe_plan_snapshots_finalized_guard
 before insert or update or delete on public.ppe_plan_item_snapshots
 for each row execute function public.ppe_prevent_finalized_plan_mutation();
 
-drop trigger if exists ppe_plan_employee_groups_finalized_guard on public.ppe_plan_employee_groups;
-create trigger ppe_plan_employee_groups_finalized_guard
-before insert or update or delete on public.ppe_plan_employee_groups
-for each row execute function public.ppe_prevent_finalized_plan_mutation();
+-- Remove the obsolete one-argument overload so PostgREST has one unambiguous lock RPC.
+drop function if exists public.ppe_set_catalog_lock(boolean);
 
 -- No direct client writes to the catalog or settings. Catalog writes go through the RPC above.
 revoke insert, update, delete on public.ppe_catalog_settings from anon, authenticated;
