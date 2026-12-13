@@ -1253,7 +1253,6 @@ function setPpePlanQuantity(id,value){
   ppePlanItemQuantities.set(id,n);
  }
  renderPpePlanCalculation();
- if(ppePlanCalcRows.length)buildPpeUnitAllocations();
 }
 function renderPpePlanCalculation(){
  const host=$('ppePlanCalcRows'),summary=$('ppePlanCalcSummary');if(!host)return;
