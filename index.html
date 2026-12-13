@@ -954,7 +954,7 @@ async function loadEmployees(){
   const failure=a.error||b.error||c.error;
   if(failure)throw failure;
   employeeOrgs=a.data||[];employeeDepartments=b.data||[];employeeRowsCache=c.data||[];
-  renderEmployeeFilters();renderEmployees();renderEmployeeScope();renderEmployeeDashboard();
+  renderEmployeeFilters();renderEmployees();renderEmployeeDashboard();
  }catch(error){
   employeeLoadError=error?.message||String(error);
   if(host)host.innerHTML='<div class="empty">Không tải được danh sách nhân sự: '+esc(employeeLoadError)+'</div>';
