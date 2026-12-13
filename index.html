@@ -46,7 +46,6 @@
 <div id="employeeScopeTree" class="employee-scope-tree ppe-plan-scope"><div class="empty">Chưa tải danh mục đơn vị.</div></div><div class="ppe-plan-summary" id="ppePlanScopeSummary">Chưa chọn phạm vi.</div>
 <div class="modalactions"><button class="btn primary" type="button" onclick="continuePpePlan()">Tiếp tục</button></div></div>
 <div id="ppePlanStep2" class="hidden"><div class="ppe-plan-summary-grid"><div><small>Phạm vi đã chọn</small><b id="ppePlanSelectedCount">0 bộ phận</b></div><div><small>Nhân sự trong phạm vi</small><b id="ppePlanPeopleCount">0 người</b></div><div><small>Quý cấp phát</small><b>Q1 · Q2 · Q3 · Q4</b></div></div>
-<div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Phân nhóm nhân sự</b><p>Nhóm định mức được quản lý tại mục Nhân sự và tự động áp dụng cho kế hoạch này.</p></div><div id="ppePlanGroupSummary" class="ppe-plan-summary">Lấy từ hồ sơ nhân sự.</div></div><div class="empty">Muốn thay đổi nhóm định mức, quay lại mục Nhân sự → Phân nhóm định mức BHLĐ.</div></div>
 <div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Chọn mặt hàng trang bị trong quý</b><p>Chỉ chọn những mặt hàng thực tế cần lập kế hoạch ở quý này. Đơn giá được lưu theo từng kế hoạch quý.</p></div><div id="ppePlanItemSummary" class="ppe-plan-summary">Chưa tải danh mục.</div></div><input class="input ppe-group-search" id="ppePlanItemSearch" placeholder="Tìm tên mặt hàng, mã hàng…" oninput="renderPpePlanItems()"><div id="ppePlanItemRows" class="tablewrap"><div class="empty">Đang tải danh mục BHLĐ…</div></div></div>
 <div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Tính số lượng và kinh phí dự kiến</b><p>Số lượng lấy từ nhân sự đã phân nhóm và định mức chụp cho kế hoạch. Định mức luân phiên 0,5 cần xác nhận thủ công.</p></div><div id="ppePlanCalcSummary" class="ppe-plan-summary">Chưa tính toán.</div></div><div id="ppePlanCalcRows" class="tablewrap"><div class="empty">Chọn mặt hàng và lưu phân nhóm để xem tính toán.</div></div></div><div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Phân bổ theo Xí nghiệp/đơn vị</b><p>Thống kê nhân sự theo nhóm tại từng đơn vị; cho phép điều chỉnh số lượng thực tế riêng từng Xí nghiệp.</p></div><div id="ppePlanUnitSummary" class="ppe-plan-summary">Chưa phân bổ.</div></div><div id="ppePlanUnitRows" class="tablewrap"><div class="empty">Chọn mặt hàng và lưu số lượng để phân bổ.</div></div><button class="btn" type="button" onclick="savePpePlanUnitAllocations()">Lưu phân bổ theo đơn vị</button></div><div class="ppe-plan-rules"><b>Nguyên tắc đã thống nhất</b><ul><li>Tính theo nhân sự đang làm việc thuộc phạm vi đã chọn.</li><li>Phân bổ theo quý, có hỗ trợ định mức lẻ.</li><li>Định mức 0,5 xử lý theo chu kỳ hai năm và phân bổ nguyên đôi theo lượt.</li><li>Mỗi kế hoạch có phạm vi riêng, không thay đổi phạm vi kế hoạch khác.</li></ul></div>
 <div class="modalactions"><button class="btn" type="button" onclick="backPpePlan()">Quay lại</button><button class="btn primary" id="ppePlanSaveDraftBtn" type="button" onclick="savePpePlanDraft()">Lưu bản nháp</button><button class="btn primary" id="ppePlanSaveItemsBtn" type="button" onclick="savePpePlanItems()">Lưu mặt hàng quý</button><button class="btn" type="button" onclick="savePpePlanQuantities()">Lưu số lượng dự kiến</button><button class="btn" type="button" onclick="closePpeScopePlan()">Đóng bản xem trước</button></div></div>
@@ -1227,53 +1226,6 @@ function renderPpeEmployeeGroupManager(){
 async function loadPpePlanEmployeeGroups(){
  ppePlanEmployeeRows=employeeRowsCache.filter(e=>e.employment_status==='active'&&ppePlanSelectedDepartmentIds.has(e.department_id));
  ppePlanGroupAssignments=new Map(ppePlanEmployeeRows.map(e=>[e.id,e.ppe_group_code||'']));
- renderPpePlanEmployeeGroupSummary();
-}
-function inferPpeDefaultGroup(employee){
- const dept=employeeDepartments.find(d=>d.id===employee.department_id);
- const org=employeeOrgs.find(o=>o.id===employee.org_unit_id);
- const d=employeeSortText(dept?.name||''),o=employeeSortText(org?.name||''),job=employeeSortText(employee.job_title||'');
- const all=d+' '+o+' '+job;
- if(all.includes('dien thoai dien bao')||all.includes('dien thoai')||all.includes('dien bao'))return 'DTDB';
- if(all.includes('kiem tu'))return 'TRAM_KTU';
- if(all.includes('to tb dien tu')||all.includes('tb dien tu'))return 'TO_TB_DT';
- if(all.includes('dien luc'))return 'DL';
- if(all.includes('thu kho')||all.includes('kho vat tu'))return 'THU_KHO';
- if(all.includes('bao ve'))return 'BAO_VE';
- if(all.includes('cung')||all.includes('trung tam'))return 'CUNG';
- if(all.includes('van phong')||all.includes('co quan')||all.includes('giam sat')||all.includes('phong to chuc'))return 'GS';
- if(all.includes('thong tin')||all.includes('tram'))return 'TT';
- return '';
-}
-function setPpeUnitEmployeeGroups(unitId,groupCode){
- ppePlanEmployeeRows.filter(e=>e.org_unit_id===unitId).forEach(e=>ppePlanGroupAssignments.set(e.id,groupCode||''));
- renderPpePlanEmployeeGroups();
-}
-function renderPpePlanEmployeeGroups(){
- const host=$('ppePlanEmployeeGroupRows');if(!host)return;
- const q=employeeSortText(ppePlanEmployeeSearch);
- const rows=ppePlanEmployeeRows.filter(e=>!q||employeeSortText([e.full_name,e.employee_code,e.job_title,employeeDepartments.find(d=>d.id===e.department_id)?.name,employeeOrgs.find(o=>o.id===e.org_unit_id)?.name].join(' ')).includes(q));
- const unitMap=new Map();
- rows.forEach(e=>{const key=e.org_unit_id||'unknown';if(!unitMap.has(key))unitMap.set(key,[]);unitMap.get(key).push(e)});
- host.innerHTML=Array.from(unitMap.entries()).map(([unitId,people])=>{
-  const unit=employeeOrgs.find(o=>o.id===unitId),deptMap=new Map();
-  people.forEach(e=>{const key=e.department_id||'unknown';if(!deptMap.has(key))deptMap.set(key,[]);deptMap.get(key).push(e)});
-  const deptHtml=Array.from(deptMap.entries()).map(([deptId,staff])=>{
-   const dept=employeeDepartments.find(d=>d.id===deptId);
-   const counts=ppeAllowanceGroups.map(g=>({code:g.code,name:g.name,count:staff.filter(e=>ppePlanGroupAssignments.get(e.id)===g.code).length})).filter(x=>x.count);
-   const staffHtml=staff.map(e=>{
-    const selected=ppePlanGroupAssignments.get(e.id)||'';
-    return '<div class="ppe-group-row"><div class="ppe-group-person"><b>'+esc(e.full_name)+'</b><small>'+(e.job_title?esc(e.job_title):'')+'</small></div><label class="ppe-group-select"><span>Nhóm định mức</span><select onchange="setPpeEmployeeGroup(\''+e.id+'\',this.value)"><option value="">Chưa phân nhóm</option>'+ppeAllowanceGroups.map(g=>'<option value="'+g.code+'" '+(selected===g.code?'selected':'')+'>'+g.name+'</option>').join('')+'</select></label></div>';
-   }).join('');
-   return '<details class="ppe-group-dept" open><summary><span><b>'+esc(dept?.name||'Chưa xác định bộ phận')+'</b><small>'+staff.length+' nhân viên · '+staff.filter(e=>!!ppePlanGroupAssignments.get(e.id)).length+' đã phân nhóm</small></span><span class="ppe-group-counts">'+counts.map(x=>'<span>'+esc(x.name)+': <b>'+x.count+'</b></span>').join('')+'</span></summary><div class="ppe-group-unit-tools"><label class="ppe-group-select"><span>Gán hàng loạt cho bộ phận</span><select onchange="setPpeDepartmentEmployeeGroups(\''+deptId+'\',this.value)"><option value="">Chọn nhóm để gán…</option>'+ppeAllowanceGroups.map(g=>'<option value="'+g.code+'">'+g.name+'</option>').join('')+'</select></label></div>'+staffHtml+'</details>';
-  }).join('');
-  return '<details class="ppe-group-unit" open><summary><span><b>'+esc(unit?.name||'Chưa xác định đơn vị')+'</b><small>'+people.length+' nhân viên trong phạm vi</small></span><span class="ppe-group-counts">'+ppeAllowanceGroups.map(g=>({name:g.name,count:people.filter(e=>ppePlanGroupAssignments.get(e.id)===g.code).length})).filter(x=>x.count).map(x=>'<span>'+esc(x.name)+': <b>'+x.count+'</b></span>').join('')+'</span></summary><div class="ppe-group-unit-tools"><label class="ppe-group-select"><span>Gán hàng loạt cho toàn đơn vị</span><select onchange="setPpeUnitEmployeeGroups(\''+unitId+'\',this.value)"><option value="">Chọn nhóm để gán…</option>'+ppeAllowanceGroups.map(g=>'<option value="'+g.code+'">'+g.name+'</option>').join('')+'</select></label></div>'+deptHtml+'</details>';
- }).join('')||'<div class="empty">Không tìm thấy nhân viên phù hợp.</div>';
- renderPpePlanEmployeeGroupSummary();
-}
-function setPpeDepartmentEmployeeGroups(departmentId,groupCode){
- ppePlanEmployeeRows.filter(e=>e.department_id===departmentId).forEach(e=>ppePlanGroupAssignments.set(e.id,groupCode||''));
- renderPpePlanEmployeeGroups();
 }
 async function loadPpePlanCatalogItems(){
  const host=$('ppePlanItemRows');if(!host)return;
