@@ -1298,7 +1298,7 @@ async function buildPpeUnitAllocations(){
  }catch(error){host.innerHTML='<div class="empty">Chưa đọc được phân bổ đã lưu. Cần áp dụng migration phân bổ theo đơn vị.</div>';return}
  ppePlanUnitRows=[];
  ppePlanCalcRows.forEach(item=>Array.from(units.values()).forEach(unit=>{
-  const groups=item.breakdown.map(n=>{const count=unit.groups.get(n.group_code)||0;return {group_code:n.group_code,count,manual:n.manual,quantity:n.manual?null:Number(n.allowance)/4*count}});
+  const groups=item.breakdown.map(n=>{const count=unit.groups.get(n.group_code)||0;return {group_code:n.group_code,count,manual:n.manual,quantity:n.manual?null:ppeQuarterAllowance({item_name:item.name},n,Number($('ppePlanQuarter').value)||1)*count}});
   const manual=groups.some(x=>x.manual),suggested=manual?null:groups.reduce((s,x)=>s+(x.quantity||0),0);
   const key=ppeUnitKey(item.item_id,unit.id),quantity=saved.has(key)?saved.get(key):suggested;
   ppePlanUnitRows.push({item_id:item.item_id,item_name:item.name,unit:item.unit,unit_price:item.price,org_unit_id:unit.id,org_unit_name:unit.name,groups,manual,quantity});
