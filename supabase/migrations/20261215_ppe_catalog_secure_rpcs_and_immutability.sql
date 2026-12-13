@@ -263,6 +263,9 @@ create trigger ppe_plan_snapshots_finalized_guard
 before insert or update or delete on public.ppe_plan_item_snapshots
 for each row execute function public.ppe_prevent_finalized_plan_mutation();
 
+-- Remove the obsolete one-argument overload so PostgREST has one unambiguous lock RPC.
+drop function if exists public.ppe_set_catalog_lock(boolean);
+
 -- No direct client writes to the catalog or settings. Catalog writes go through the RPC above.
 revoke insert, update, delete on public.ppe_catalog_settings from anon, authenticated;
 revoke insert, update, delete on public.ppe_items from anon, authenticated;
