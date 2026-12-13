@@ -49,6 +49,15 @@ begin
  select p_plan_id,x.item_id,x.org_unit_id,x.planned_quantity
  from jsonb_to_recordset(p_allocations) as x(item_id uuid,org_unit_id uuid,planned_quantity numeric);
  get diagnostics v_updated=row_count;
+ update public.ppe_plan_items pi
+ set planned_quantity=totals.total_quantity
+ from (
+  select item_id,sum(planned_quantity) as total_quantity
+  from public.ppe_plan_unit_allocations
+  where plan_id=p_plan_id
+  group by item_id
+ ) totals
+ where pi.plan_id=p_plan_id and pi.item_id=totals.item_id;
  return v_updated;
 end $$;
 revoke all on function public.ppe_save_plan_unit_allocations(uuid,jsonb) from public,anon;
