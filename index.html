@@ -961,10 +961,23 @@ async function loadEmployees(){
  if(total)total.textContent='Đang tải…';
  employeeLoadError='';
  try{
-  const [a,b,c]=await Promise.all([client.from('org_units').select('*').order('sort_order').order('name'),client.from('org_departments').select('*').order('sort_order').order('name'),client.from('employees').select('*,org_units(name),org_departments(name)').order('full_name').limit(3000)]);
-  const failure=a.error||b.error||c.error;
-  if(failure)throw failure;
-  employeeOrgs=a.data||[];employeeDepartments=b.data||[];employeeRowsCache=c.data||[];
+  const [a,b]=await Promise.all([
+   client.from('org_units').select('*').order('sort_order').order('name'),
+   client.from('org_departments').select('*').order('sort_order').order('name')
+  ]);
+  if(a.error)throw a.error;if(b.error)throw b.error;
+  employeeOrgs=a.data||[];employeeDepartments=b.data||[];
+  // Fetch the complete active/inactive roster in stable pages; Supabase may cap a single response.
+  const allEmployees=[];const pageSize=1000;let offset=0;
+  while(true){
+   const page=await client.from('employees').select('*,org_units(name),org_departments(name)')
+    .order('full_name').order('id').range(offset,offset+pageSize-1);
+   if(page.error)throw page.error;
+   const batch=page.data||[];allEmployees.push(...batch);
+   if(batch.length<pageSize)break;
+   offset+=pageSize;
+  }
+  employeeRowsCache=allEmployees;
   renderEmployeeFilters();renderEmployees();renderEmployeeDashboard();
  }catch(error){
   employeeLoadError=error?.message||String(error);
