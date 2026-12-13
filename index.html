@@ -1157,13 +1157,13 @@ async function savePpePlanEmployeeGroups(){
  finally{if(button)button.disabled=false}
 }
 async function savePpePlanDraft(){
- if(!canWriteEmployees()||!client||!session){toast('Bạn không có quyền lưu kế hoạch.');return}
+ if(!canWriteEmployees()||!client||!session){toast('Bạn không có quyền lưu kế hoạch.');return false}
  const name=$('ppePlanName').value.trim();
  const year=Number($('ppePlanYear').value);
  const departmentIds=Array.from(ppePlanSelectedDepartmentIds);
- if(!name){toast('Vui lòng nhập tên kế hoạch.');return}
- if(!departmentIds.length){toast('Vui lòng chọn ít nhất một phòng/bộ phận.');return}
- if(ppePlanMissingDepartmentIds.length){toast('Bản nháp còn '+ppePlanMissingDepartmentIds.length+' bộ phận không có trong danh mục hiện tại. Hãy khôi phục hoặc xử lý phạm vi trước khi lưu để tránh mất dữ liệu.');return}
+ if(!name){toast('Vui lòng nhập tên kế hoạch.');return false}
+ if(!departmentIds.length){toast('Vui lòng chọn ít nhất một phòng/bộ phận.');return false}
+ if(ppePlanMissingDepartmentIds.length){toast('Bản nháp còn '+ppePlanMissingDepartmentIds.length+' bộ phận không có trong danh mục hiện tại. Hãy khôi phục hoặc xử lý phạm vi trước khi lưu để tránh mất dữ liệu.');return false}
  const button=$('ppePlanSaveDraftBtn');if(button)button.disabled=true;
  try{
   const {data,error}=await client.rpc('ppe_save_plan_draft',{
