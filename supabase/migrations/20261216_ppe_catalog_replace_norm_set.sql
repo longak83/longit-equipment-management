@@ -37,8 +37,23 @@ begin
   if p_unit_price is not null and p_unit_price < 0 then
     raise exception 'Đơn giá không hợp lệ.';
   end if;
-  if p_norms is not null and jsonb_typeof(p_norms) <> 'array' then
-    raise exception 'Danh sách định mức phải có dạng mảng JSON.';
+  if p_norms is null or jsonb_typeof(p_norms) <> 'array' then
+    raise exception 'Danh sách định mức phải là mảng JSON đầy đủ (có thể là mảng rỗng).';
+  end if;
+  if exists (
+    select 1
+    from jsonb_array_elements(p_norms) as submitted(value)
+    where jsonb_typeof(submitted.value) <> 'object'
+  ) then
+    raise exception 'Mỗi định mức phải là một đối tượng JSON.';
+  end if;
+  if exists (
+    select submitted.value ->> 'group_code'
+    from jsonb_array_elements(p_norms) as submitted(value)
+    group by submitted.value ->> 'group_code'
+    having count(*) > 1
+  ) then
+    raise exception 'Danh sách định mức không được có nhóm bị trùng.';
   end if;
 
   select is_locked into v_locked
