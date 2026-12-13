@@ -110,6 +110,32 @@
         if(!Number.isFinite(allowance)||allowance<0||!Number.isInteger(cycleYears)||cycleYears<1){toast('Định mức hoặc chu kỳ không hợp lệ ở nhóm '+code+'.');return;}
         normPayload.push({group_code:code,allowance,cycle_years:cycleYears,allocation_rule:form.querySelector('[data-rule="'+code+'"]').value});
       }
+      const changes=[];
+      const nextFields={
+        'Mã mặt hàng':data.get('item_code')||null,
+        'Tên mặt hàng':String(data.get('item_name')||'').trim(),
+        'Đơn vị tính':String(data.get('unit')||'').trim(),
+        'Đơn giá':data.get('unit_price')===''?null:Number(data.get('unit_price')),
+        'Trạng thái':data.get('is_active')==='true'?'Đang sử dụng':'Ngừng sử dụng'
+      };
+      if(item){
+        const oldFields={'Mã mặt hàng':item.item_code||null,'Tên mặt hàng':item.item_name,'Đơn vị tính':item.unit,'Đơn giá':item.default_unit_price,'Trạng thái':item.is_active?'Đang sử dụng':'Ngừng sử dụng'};
+        Object.keys(nextFields).forEach(label=>{
+          if(String(oldFields[label]??'')!==String(nextFields[label]??'')) changes.push(label+': '+String(oldFields[label]??'—')+' → '+String(nextFields[label]??'—'));
+        });
+      } else {
+        Object.keys(nextFields).forEach(label=>changes.push(label+': — → '+String(nextFields[label]??'—')));
+      }
+      const oldByGroup=new Map(currentNorms.map(row=>[row.group_code,row]));
+      const newByGroup=new Map(normPayload.map(row=>[row.group_code,row]));
+      for(const [code,name] of groupNames){
+        const oldNorm=oldByGroup.get(code),newNorm=newByGroup.get(code);
+        const oldText=oldNorm?oldNorm.allowance+' / '+oldNorm.cycle_years+' năm / '+oldNorm.allocation_rule:'Không áp dụng';
+        const newText=newNorm?newNorm.allowance+' / '+newNorm.cycle_years+' năm / '+newNorm.allocation_rule:'Không áp dụng';
+        if(oldText!==newText) changes.push('Định mức '+name+': '+oldText+' → '+newText);
+      }
+      const confirmation=(item?'Xác nhận các thay đổi sau?':'Xác nhận thêm mặt hàng với dữ liệu sau?')+'\\n\\n'+(changes.length?changes.join('\\n'):'Không có thay đổi dữ liệu.')+'\\n\\nLý do: '+reason;
+      if(!window.confirm(confirmation)) return;
       const saveButton=form.querySelector('button[type="submit"]');saveButton.disabled=true;
       try {
         const {error}=await client.rpc('ppe_admin_save_catalog_item',{
