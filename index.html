@@ -1008,8 +1008,9 @@ function renderEmployeeDashboard(){
 }
 let ppePlanSelectedDepartmentIds=new Set();
 let ppePlanDraftId=null;
+let ppePlanMissingDepartmentIds=[];
 function openPpeScopePlan(){
- ppePlanDraftId=null;
+ ppePlanDraftId=null;ppePlanMissingDepartmentIds=[];
  ppePlanSelectedDepartmentIds=new Set(employeeDepartments.filter(d=>d.ppe_scope_enabled).map(d=>d.id));
  $('ppePlanName').value='Kế hoạch cấp phát BHLĐ năm '+$('ppePlanYear').value;
  $('ppePlanStep1').classList.remove('hidden');$('ppePlanStep2').classList.add('hidden');
@@ -1041,7 +1042,9 @@ async function openPpePlanDraft(id){
   const plan=planRes.data;if(!plan||plan.status!=='draft')throw new Error('Bản nháp không còn tồn tại hoặc đã chuyển trạng thái.');
   const savedIds=(scopeRes.data||[]).map(x=>x.department_id);
   const validIds=savedIds.filter(deptId=>employeeDepartments.some(d=>d.id===deptId));
-  const missing=savedIds.length-validIds.length;
+  const missingIds=savedIds.filter(deptId=>!employeeDepartments.some(d=>d.id===deptId));
+  const missing=missingIds.length;
+  ppePlanMissingDepartmentIds=missingIds;
   ppePlanDraftId=plan.id;
   ppePlanSelectedDepartmentIds=new Set(validIds);
   $('ppePlanName').value=plan.plan_name;
@@ -1093,6 +1096,7 @@ async function savePpePlanDraft(){
  const departmentIds=Array.from(ppePlanSelectedDepartmentIds);
  if(!name){toast('Vui lòng nhập tên kế hoạch.');return}
  if(!departmentIds.length){toast('Vui lòng chọn ít nhất một phòng/bộ phận.');return}
+ if(ppePlanMissingDepartmentIds.length){toast('Bản nháp còn '+ppePlanMissingDepartmentIds.length+' bộ phận không có trong danh mục hiện tại. Hãy khôi phục hoặc xử lý phạm vi trước khi lưu để tránh mất dữ liệu.');return}
  const button=$('ppePlanSaveDraftBtn');if(button)button.disabled=true;
  try{
   const {data,error}=await client.rpc('ppe_save_plan_draft',{
