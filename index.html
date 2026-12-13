@@ -37,17 +37,18 @@
 <div class="ppe-plan-head"><div><h3>Lập kế hoạch cấp phát BHLĐ</h3><p class="muted">Tạo khung kế hoạch theo năm, chọn phạm vi và chuẩn bị dữ liệu định mức.</p></div><button class="btn" type="button" onclick="closePpeScopePlan()">Đóng</button></div>
 <div class="ppe-plan-steps"><span class="active" id="ppeStepBadge1">1. Thông tin & phạm vi</span><span id="ppeStepBadge2">2. Danh mục & phân bổ</span></div>
 <div id="ppeDraftList" class="ppe-draft-list"><div class="empty">Đang tải bản nháp…</div></div><div id="ppePlanStep1"><div class="ppe-plan-fields">
-<label class="field">Tên kế hoạch<input class="input" id="ppePlanName" maxlength="120" value="Kế hoạch cấp phát BHLĐ năm 2027"></label>
-<label class="field">Năm kế hoạch<select class="input" id="ppePlanYear" onchange="syncPpePlanName()"><option value="2027" selected>2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option></select></label></div>
+<label class="field">Tên kế hoạch<input class="input" id="ppePlanName" maxlength="120" value="Kế hoạch cấp phát BHLĐ Quý I năm 2027"></label>
+<label class="field">Năm kế hoạch<select class="input" id="ppePlanYear" onchange="syncPpePlanName()"><option value="2027" selected>2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option></select></label>
+<label class="field">Kỳ lập kế hoạch<select class="input" id="ppePlanQuarter" onchange="syncPpePlanName()"><option value="1" selected>Quý I</option><option value="2">Quý II</option><option value="3">Quý III</option><option value="4">Quý IV</option></select></label></div>
 <div class="ppe-plan-section-title"><div><b>Phạm vi áp dụng</b><div class="muted">Tick ô cạnh tên đơn vị để chọn toàn bộ phòng/bộ phận; hoặc bỏ tick rồi chọn riêng từng bộ phận.</div></div></div>
 <div id="employeeScopeTree" class="employee-scope-tree ppe-plan-scope"><div class="empty">Chưa tải danh mục đơn vị.</div></div><div class="ppe-plan-summary" id="ppePlanScopeSummary">Chưa chọn phạm vi.</div>
 <div class="modalactions"><button class="btn primary" type="button" onclick="continuePpePlan()">Tiếp tục</button></div></div>
 <div id="ppePlanStep2" class="hidden"><div class="ppe-plan-summary-grid"><div><small>Phạm vi đã chọn</small><b id="ppePlanSelectedCount">0 bộ phận</b></div><div><small>Nhân sự trong phạm vi</small><b id="ppePlanPeopleCount">0 người</b></div><div><small>Quý cấp phát</small><b>Q1 · Q2 · Q3 · Q4</b></div></div>
 <div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Phân nhóm định mức nhân viên</b><p>Chọn đúng một nhóm cho từng người. Trường hợp chưa rõ, để trống để rà soát sau.</p></div><div id="ppePlanGroupSummary" class="ppe-plan-summary">Chưa tải nhân sự.</div></div><input class="input ppe-group-search" id="ppePlanEmployeeSearch" placeholder="Tìm nhân viên, chức danh, phòng hoặc đơn vị…" oninput="ppePlanEmployeeSearch=this.value;renderPpePlanEmployeeGroups()"><div id="ppePlanEmployeeGroupRows" class="ppe-group-rows"><div class="empty">Chuyển bước để tải nhân sự.</div></div></div>
-<div class="ppe-plan-placeholder"><div class="ppe-plan-placeholder-icon">▤</div><b>Danh mục và định mức BHLĐ</b><p>Chưa nạp dữ liệu mặt hàng, định mức, đơn vị tính, chu kỳ cấp phát và đơn giá. Các nội dung này sẽ được bổ sung ở bước tiếp theo.</p><span class="pill warn">Khung kế hoạch – chưa tính toán</span></div>
+<div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Chọn mặt hàng trang bị trong quý</b><p>Chỉ chọn những mặt hàng thực tế cần lập kế hoạch ở quý này. Đơn giá được lưu theo từng kế hoạch quý.</p></div><div id="ppePlanItemSummary" class="ppe-plan-summary">Chưa tải danh mục.</div></div><input class="input ppe-group-search" id="ppePlanItemSearch" placeholder="Tìm tên mặt hàng, mã hàng…" oninput="renderPpePlanItems()"><div id="ppePlanItemRows" class="tablewrap"><div class="empty">Đang tải danh mục BHLĐ…</div></div></div>
 <div class="ppe-plan-rules"><b>Nguyên tắc đã thống nhất</b><ul><li>Tính theo nhân sự đang làm việc thuộc phạm vi đã chọn.</li><li>Phân bổ theo quý, có hỗ trợ định mức lẻ.</li><li>Định mức 0,5 xử lý theo chu kỳ hai năm và phân bổ nguyên đôi theo lượt.</li><li>Mỗi kế hoạch có phạm vi riêng, không thay đổi phạm vi kế hoạch khác.</li></ul></div>
-<div class="modalactions"><button class="btn" type="button" onclick="backPpePlan()">Quay lại</button><button class="btn primary" id="ppePlanSaveDraftBtn" type="button" onclick="savePpePlanDraft()">Lưu bản nháp</button><button class="btn" id="ppePlanSaveGroupsBtn" type="button" onclick="savePpePlanEmployeeGroups()">Lưu phân nhóm</button><button class="btn" type="button" onclick="closePpeScopePlan()">Đóng bản xem trước</button></div></div>
-<div class="ppe-plan-footnote">Đây là khung giao diện. Chưa lưu kế hoạch vào cơ sở dữ liệu, chưa thay đổi phạm vi BHLĐ dùng chung và chưa tính số lượng/kinh phí.</div></div></div>
+<div class="modalactions"><button class="btn" type="button" onclick="backPpePlan()">Quay lại</button><button class="btn primary" id="ppePlanSaveDraftBtn" type="button" onclick="savePpePlanDraft()">Lưu bản nháp</button><button class="btn" id="ppePlanSaveGroupsBtn" type="button" onclick="savePpePlanEmployeeGroups()">Lưu phân nhóm</button><button class="btn primary" id="ppePlanSaveItemsBtn" type="button" onclick="savePpePlanItems()">Lưu mặt hàng quý</button><button class="btn" type="button" onclick="closePpeScopePlan()">Đóng bản xem trước</button></div></div>
+<div class="ppe-plan-footnote">Mỗi kế hoạch thuộc một quý. Chỉ các mặt hàng được chọn mới được đưa vào kế hoạch; cuối năm có thể tổng hợp các kế hoạch đã lập của cả bốn quý.</div></div></div>
 </section><section class="section active" id="dashboard"><div class="welcome"><div><h2>Xin chào! 👋</h2><p>Tổng quan tài sản, tình trạng sử dụng và các công việc cần theo dõi.</p></div><button class="btn" onclick="showPage('assets')">Tra cứu tài sản　→</button></div><div id="setupNotice" class="notice">Đây là bản nền tảng. Để lưu dữ liệu thật, hãy cấu hình Supabase trong mục README. Khi chưa kết nối, ứng dụng không ghi dữ liệu.</div><div class="stats"><div class="stat"><div><div class="label">TỔNG TÀI SẢN</div><div class="num" id="total">0</div><div class="sub">Trong danh mục</div></div><div class="staticon">▣</div></div><div class="stat"><div><div class="label">ĐANG SỬ DỤNG</div><div class="num" id="activeCount">0</div><div class="sub">Tài sản hoạt động</div></div><div class="staticon">✓</div></div><div class="stat"><div><div class="label">SỰ CỐ ĐANG MỞ</div><div class="num" id="openCount">0</div><div class="sub">Chưa hoàn tất</div></div><div class="staticon">⚒</div></div><div class="stat"><div><div class="label">CẦN THEO DÕI</div><div class="num" id="attentionCount">0</div><div class="sub">Bảo trì / sửa chữa</div></div><div class="staticon">!</div></div></div><div class="grid"><div class="panel"><div class="panelhead"><h3>Tình trạng tài sản</h3><small class="muted">Theo dữ liệu hiện có</small></div><div id="statusBars" class="bars"></div></div><div class="panel"><div class="panelhead"><h3>Truy cập nhanh</h3><small class="muted">Tra cứu danh mục</small></div><div class="quick" onclick="showPage('assets')"><div class="qico">▣</div><div><b>Danh mục tài sản</b><small>Tìm theo mã, tên, nhóm và vị trí</small></div><span class="go">›</span></div><div class="quick" onclick="showPage('maintenance')"><div class="qico">⚒</div><div><b>Sự cố / bảo trì</b><small>Ghi nhận và theo dõi công việc</small></div><span class="go">›</span></div><div class="quick" onclick="showPage('history')"><div class="qico">◷</div><div><b>Lịch sử thao tác</b><small>Tra cứu các hoạt động được ghi nhận</small></div><span class="go">›</span></div></div></div><div class="panel"><div class="panelhead"><h3>Tài sản cập nhật gần đây</h3><button class="btn" onclick="showPage('assets')">Xem danh mục →</button></div><div class="tablewrap"><table><thead><tr><th>MÃ TÀI SẢN</th><th>TÊN</th><th>NHÓM</th><th>VỊ TRÍ</th><th>TRẠNG THÁI</th></tr></thead><tbody id="recentRows"><tr><td colspan="5" class="empty">Chưa kết nối database hoặc chưa có dữ liệu.</td></tr></tbody></table></div></div></section>
 <section class="section" id="assets"><div class="panel"><div class="panelhead"><div><h3>Danh mục tài sản</h3><div class="muted" id="assetCount">0 tài sản</div></div><button class="btn primary" id="addAssetBtn" disabled>＋ Thêm tài sản</button></div><div class="toolbar"><input class="input search" id="assetSearch" placeholder="Tìm mã, tên, serial, hãng, người quản lý…"><button class="btn" id="toggleDeletedAssets" type="button">Hiện hồ sơ đã xóa</button><select id="categoryFilter"><option value="">Tất cả nhóm</option><option>Máy in</option><option>Máy photocopy</option><option>Máy tính</option><option>Thiết bị mạng/camera</option><option>Thang máy</option><option>Ô tô</option><option>Thiết bị chuyên ngành khác</option></select><select id="statusFilter"><option value="">Tất cả trạng thái</option><option>Đang sử dụng</option><option>Dự phòng</option><option>Đang sửa chữa</option><option>Ngừng sử dụng</option><option>Đã thanh lý</option></select></div><div class="panel hidden" id="vehicleAlertsPanel"><div class="panelhead"><div><h3>Nhắc hạn đăng kiểm / bảo hiểm / phí bảo trì đường bộ</h3><div class="muted">Hiển thị các xe sắp đến hạn hoặc đã quá hạn.</div></div></div><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px"><div class="stat"><div><div class="label">KHOẢN ĐẾN HẠN TRONG 30 NGÀY</div><div class="num" id="vehicleDueCount">0</div></div><div class="staticon">◷</div></div><div class="stat"><div><div class="label">CHI PHÍ DỰ KIẾN TRONG 30 NGÀY</div><div class="num" id="vehicleDueCost">0</div><div class="sub">VNĐ · theo chi phí dự kiến đã nhập</div></div><div class="staticon">₫</div></div></div><div class="tablewrap"><table><thead><tr><th>BIỂN SỐ</th><th>TÊN XE</th><th>NỘI DUNG</th><th>NGÀY HẾT HẠN</th><th>CHI PHÍ DỰ KIẾN</th><th>CHI PHÍ THỰC TẾ</th><th>CÒN LẠI</th><th></th></tr></thead><tbody id="vehicleAlertRows"></tbody></table></div></div><div class="tablewrap"><table><thead><tr><th>MÃ TÀI SẢN</th><th>TÊN TÀI SẢN</th><th>ĐƠN VỊ</th><th>NGƯỜI QUẢN LÝ</th><th>VỊ TRÍ</th><th>TRẠNG THÁI</th><th></th></tr></thead><tbody id="assetRows"><tr><td colspan="7" class="empty">Kết nối Supabase để tải danh mục.</td></tr></tbody></table></div></div><div class="panel"><div class="panelhead"><div><h3>Báo cáo kiểm kê tài sản</h3><div class="muted">Tổng hợp số lượng theo nhóm tài sản; không liệt kê từng mã tài sản.</div></div><button class="btn primary" id="exportInventoryReport">Xuất báo cáo Excel</button></div><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px"><div class="stat"><div><div class="label">TỔNG SỐ TÀI SẢN</div><div class="num" id="inventoryTotal">0</div><div class="sub">Không bao gồm hồ sơ đã xóa</div></div></div><div class="stat"><div><div class="label">NHÓM TÀI SẢN</div><div class="num" id="inventoryCategoryCount">0</div><div class="sub">Theo danh mục hiện có</div></div></div></div><div class="tablewrap"><table><thead><tr><th>STT</th><th>NHÓM TÀI SẢN</th><th style="text-align:right">SỐ LƯỢNG</th><th style="text-align:right">TỶ LỆ</th></tr></thead><tbody id="inventoryReportRows"><tr><td colspan="4" class="empty">Chưa có dữ liệu.</td></tr></tbody></table></div></div></section>
 <section class="section" id="maintenance"><div class="panel"><div class="panelhead"><div><h3>Sự cố / sửa chữa / bảo trì</h3><div class="muted" id="maintenanceCount">Đang tải hồ sơ…</div></div><button class="btn primary" id="addMaintenanceBtn" disabled>＋ Ghi nhận</button></div><div class="toolbar"><input class="input search" id="maintenanceSearch" placeholder="Tìm mã tài sản, mô tả, đơn vị xử lý…"><select id="maintenanceType"><option value="">Tất cả loại hồ sơ</option><option>Sự cố</option><option>Sửa chữa</option><option>Bảo trì</option><option>Kiểm định</option><option>Kiểm tra</option></select><input class="input" id="maintenanceDateFrom" type="date" aria-label="Từ ngày" title="Từ ngày"><input class="input" id="maintenanceDateTo" type="date" aria-label="Đến ngày" title="Đến ngày"><select id="maintenanceStatus"><option value="">Tất cả trạng thái</option><option>Mới ghi nhận</option><option>Đang xử lý</option><option>Chờ vật tư</option><option>Đã hoàn thành</option><option>Đã hủy</option></select><button class="btn" id="exportMaintenanceCsv">Xuất Excel/CSV</button></div><div class="tablewrap"><table><thead><tr><th>NGÀY</th><th>MÃ TÀI SẢN</th><th>NGƯỜI QUẢN LÝ</th><th>LOẠI</th><th>MÔ TẢ</th><th>ĐƠN VỊ XỬ LÝ</th><th>CHI PHÍ</th><th>TRẠNG THÁI</th><th></th></tr></thead><tbody id="maintenanceRows"><tr><td colspan="9" class="empty">Đang tải…</td></tr></tbody></table></div></div></section>
@@ -1013,33 +1014,36 @@ let ppePlanMissingDepartmentIds=[];
 let ppePlanEmployeeRows=[];
 let ppePlanGroupAssignments=new Map();
 let ppePlanEmployeeSearch='';
+let ppePlanCatalogItems=[];
+let ppePlanCatalogNorms=[];
+let ppePlanSelectedItems=new Map();
 function openPpeScopePlan(){
  ppePlanDraftId=null;ppePlanMissingDepartmentIds=[];
  ppePlanSelectedDepartmentIds=new Set(employeeDepartments.filter(d=>d.ppe_scope_enabled).map(d=>d.id));
- $('ppePlanName').value='Kế hoạch cấp phát BHLĐ năm '+$('ppePlanYear').value;
+ $('ppePlanQuarter').value='1';syncPpePlanName();
  $('ppePlanStep1').classList.remove('hidden');$('ppePlanStep2').classList.add('hidden');
  $('ppeStepBadge1').classList.add('active');$('ppeStepBadge2').classList.remove('active');
  renderPpePlanScope();$('ppeScopePlanModal').classList.add('show');
  loadPpeDrafts();
 }
-function syncPpePlanName(){$('ppePlanName').value='Kế hoạch cấp phát BHLĐ năm '+$('ppePlanYear').value}
+function syncPpePlanName(){const q=['','I','II','III','IV'][Number($('ppePlanQuarter').value)||1];$('ppePlanName').value='Kế hoạch cấp phát BHLĐ Quý '+q+' năm '+$('ppePlanYear').value}
 async function loadPpeDrafts(){
  const host=$('ppeDraftList');if(!host)return;
  if(!client||!session||!canWriteEmployees()){host.innerHTML='<div class="empty">Đăng nhập bằng Admin hoặc Editor để xem bản nháp.</div>';return}
  host.innerHTML='<div class="empty">Đang tải bản nháp…</div>';
  try{
-  const {data,error}=await client.from('ppe_plans').select('id,plan_name,plan_year,status,updated_at').eq('status','draft').order('updated_at',{ascending:false}).limit(50);
+  const {data,error}=await client.from('ppe_plans').select('id,plan_name,plan_year,plan_quarter,status,updated_at').eq('status','draft').order('updated_at',{ascending:false}).limit(50);
   if(error)throw error;
   const drafts=data||[];
   if(!drafts.length){host.innerHTML='<div class="empty">Chưa có bản nháp nào. Tạo kế hoạch mới bên dưới.</div>';return}
-  host.innerHTML='<div class="ppe-draft-list-head"><b>Bản nháp đã lưu</b><span class="muted">'+drafts.length+' kế hoạch gần nhất</span></div>'+drafts.map(p=>'<div class="ppe-draft-row"><div><b>'+esc(p.plan_name)+'</b><small>Năm '+esc(p.plan_year)+' · Cập nhật '+(p.updated_at?new Date(p.updated_at).toLocaleString('vi-VN'):'—')+'</small></div><button class="btn" type="button" onclick="openPpePlanDraft(\''+p.id+'\')">Mở lại</button></div>').join('');
+  host.innerHTML='<div class="ppe-draft-list-head"><b>Bản nháp đã lưu</b><span class="muted">'+drafts.length+' kế hoạch gần nhất</span></div>'+drafts.map(p=>'<div class="ppe-draft-row"><div><b>'+esc(p.plan_name)+'</b><small>Năm '+esc(p.plan_year)+' · Quý '+['','I','II','III','IV'][Number(p.plan_quarter)||1]+' · Cập nhật '+(p.updated_at?new Date(p.updated_at).toLocaleString('vi-VN'):'—')+'</small></div><button class="btn" type="button" onclick="openPpePlanDraft(\''+p.id+'\')">Mở lại</button></div>').join('');
  }catch(error){host.innerHTML='<div class="empty">Không tải được bản nháp: '+esc(error.message||error)+'</div>'}
 }
 async function openPpePlanDraft(id){
  if(!client||!session||!canWriteEmployees()){toast('Bạn không có quyền mở bản nháp.');return}
  try{
   const [planRes,scopeRes]=await Promise.all([
-   client.from('ppe_plans').select('id,plan_name,plan_year,status').eq('id',id).maybeSingle(),
+   client.from('ppe_plans').select('id,plan_name,plan_year,plan_quarter,status').eq('id',id).maybeSingle(),
    client.from('ppe_plan_departments').select('department_id,department_name_snapshot,org_unit_name_snapshot').eq('plan_id',id)
   ]);
   if(planRes.error)throw planRes.error;if(scopeRes.error)throw scopeRes.error;
@@ -1052,7 +1056,7 @@ async function openPpePlanDraft(id){
   ppePlanDraftId=plan.id;
   ppePlanSelectedDepartmentIds=new Set(validIds);
   $('ppePlanName').value=plan.plan_name;
-  $('ppePlanYear').value=String(plan.plan_year);
+  $('ppePlanYear').value=String(plan.plan_year);$('ppePlanQuarter').value=String(plan.plan_quarter||1);
   renderPpePlanScope();
   $('ppePlanStep1').classList.remove('hidden');$('ppePlanStep2').classList.add('hidden');
   $('ppeStepBadge1').classList.add('active');$('ppeStepBadge2').classList.remove('active');
@@ -1093,6 +1097,7 @@ async function continuePpePlan(){
  $('ppePlanSelectedCount').textContent=ppePlanSelectedDepartmentIds.size+' bộ phận';$('ppePlanPeopleCount').textContent=people+' người';
  $('ppePlanStep1').classList.add('hidden');$('ppePlanStep2').classList.remove('hidden');$('ppeStepBadge1').classList.remove('active');$('ppeStepBadge2').classList.add('active');
  await loadPpePlanEmployeeGroups();
+ await loadPpePlanCatalogItems();
 }
 const ppeAllowanceGroups=[
  {code:'GS',name:'Giám sát'},{code:'CUNG',name:'Cung TTTH'},{code:'DL',name:'Điện lực'},
@@ -1143,6 +1148,62 @@ function renderPpePlanEmployeeGroups(){
  }).join('')||'<div class="empty">Không tìm thấy nhân viên phù hợp.</div>';
  renderPpePlanEmployeeGroupSummary();
 }
+
+async function loadPpePlanCatalogItems(){
+ const host=$('ppePlanItemRows');if(!host)return;
+ host.innerHTML='<div class="empty">Đang tải danh mục và định mức…</div>';
+ try{
+  const [itemRes,normRes,selectedRes]=await Promise.all([
+   client.from('ppe_items').select('id,item_code,item_name,unit,default_unit_price,is_active,sort_order').eq('is_active',true).order('sort_order').order('item_name'),
+   client.from('ppe_item_norms').select('item_id,group_code,allowance,cycle_years,allocation_rule'),
+   ppePlanDraftId?client.from('ppe_plan_items').select('item_id,unit_price').eq('plan_id',ppePlanDraftId):Promise.resolve({data:[],error:null})
+  ]);
+  if(itemRes.error)throw itemRes.error;if(normRes.error)throw normRes.error;if(selectedRes.error)throw selectedRes.error;
+  ppePlanCatalogItems=itemRes.data||[];ppePlanCatalogNorms=normRes.data||[];
+  ppePlanSelectedItems=new Map((selectedRes.data||[]).map(x=>[x.item_id,Number(x.unit_price??0)]));
+  renderPpePlanItems();
+ }catch(error){host.innerHTML='<div class="empty">Không tải được danh mục BHLĐ: '+esc(error.message||error)+'. Kiểm tra migration và dữ liệu danh mục.</div>'}
+}
+function togglePpePlanItem(id,checked){
+ const item=ppePlanCatalogItems.find(x=>x.id===id);if(!item)return;
+ if(checked)ppePlanSelectedItems.set(id,Number(item.default_unit_price||0));else ppePlanSelectedItems.delete(id);
+ renderPpePlanItems();
+}
+function setPpePlanItemPrice(id,value){
+ if(!ppePlanSelectedItems.has(id))return;
+ const n=Number(value);ppePlanSelectedItems.set(id,Number.isFinite(n)&&n>=0?n:0);
+ renderPpePlanItemSummary();
+}
+function renderPpePlanItemSummary(){
+ const el=$('ppePlanItemSummary');if(!el)return;
+ const selected=ppePlanCatalogItems.filter(x=>ppePlanSelectedItems.has(x.id));
+ el.innerHTML='<b>Đã chọn '+selected.length+'/'+ppePlanCatalogItems.length+' mặt hàng</b>';
+}
+function renderPpePlanItems(){
+ const host=$('ppePlanItemRows');if(!host)return;
+ const q=employeeSortText($('ppePlanItemSearch')?.value||'');
+ const rows=ppePlanCatalogItems.filter(x=>!q||employeeSortText([x.item_code,x.item_name,x.unit].join(' ')).includes(q));
+ if(!ppePlanCatalogItems.length){host.innerHTML='<div class="empty">Danh mục chưa có mặt hàng hoạt động. Admin cần nhập và đối chiếu danh mục trước khi lập kế hoạch.</div>';renderPpePlanItemSummary();return}
+ host.innerHTML='<table><thead><tr><th>Chọn</th><th>Mặt hàng</th><th>ĐVT</th><th>Định mức theo nhóm</th><th>Đơn giá (đồng)</th></tr></thead><tbody>'+rows.map(item=>{
+  const selected=ppePlanSelectedItems.has(item.id);
+  const norms=ppePlanCatalogNorms.filter(n=>n.item_id===item.id);
+  const normText=norms.length?norms.map(n=>{const g=ppeAllowanceGroups.find(x=>x.code===n.group_code);return (g?.name||n.group_code)+': '+n.allowance+(n.cycle_years>1?' / '+n.cycle_years+' năm':'')}).join(' · '):'Chưa khai báo định mức';
+  return '<tr><td><input type="checkbox" '+(selected?'checked':'')+' onchange="togglePpePlanItem(\''+item.id+'\',this.checked)"></td><td><b>'+esc(item.item_name)+'</b><small class="muted">'+esc(item.item_code||'')+'</small></td><td>'+esc(item.unit)+'</td><td>'+esc(normText)+'</td><td><input class="input" style="min-width:110px" type="number" min="0" step="1" value="'+(selected?Number(ppePlanSelectedItems.get(item.id)||0):Number(item.default_unit_price||0))+'" '+(selected?'':'disabled')+' onchange="setPpePlanItemPrice(\''+item.id+'\',this.value)"></td></tr>';
+ }).join('')+'</tbody></table>';
+ renderPpePlanItemSummary();
+}
+async function savePpePlanItems(){
+ if(!ppePlanDraftId){const saved=await savePpePlanDraft();if(!saved)return false}
+ if(!ppePlanSelectedItems.size){toast('Chọn ít nhất một mặt hàng cần trang bị trong quý.');return false}
+ const items=Array.from(ppePlanSelectedItems.entries()).map(([item_id,unit_price])=>({item_id,unit_price}));
+ try{
+  const {data,error}=await client.rpc('ppe_save_plan_items',{p_plan_id:ppePlanDraftId,p_items:items});
+  if(error)throw error;
+  toast('Đã lưu '+Number(data||0)+' mặt hàng cho kế hoạch quý.');
+  return true;
+ }catch(error){toast('Không lưu được mặt hàng: '+(error.message||error));return false}
+}
+
 async function savePpePlanEmployeeGroups(){
  if(!canWriteEmployees()||!client||!session){toast('Bạn không có quyền lưu phân nhóm.');return}
  if(!ppePlanDraftId){
@@ -1173,6 +1234,7 @@ async function savePpePlanDraft(){
    p_plan_id:ppePlanDraftId,
    p_plan_name:name,
    p_plan_year:year,
+   p_plan_quarter:Number($('ppePlanQuarter').value),
    p_department_ids:departmentIds
   });
   if(error)throw error;
