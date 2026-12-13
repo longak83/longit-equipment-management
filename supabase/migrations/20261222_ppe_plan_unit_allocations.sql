@@ -29,7 +29,7 @@ begin
  if not exists(select 1 from public.ppe_plans where id=p_plan_id and status='draft') then
   raise exception 'Chỉ được cập nhật phân bổ của kế hoạch đang ở trạng thái bản nháp.';
  end if;
- if jsonb_typeof(p_allocations)<>'array' or jsonb_array_length(p_allocations)=0 then
+ if p_allocations is null or jsonb_typeof(p_allocations)<>'array' or jsonb_array_length(p_allocations)=0 then
   raise exception 'Danh sách phân bổ không hợp lệ.';
  end if;
  select count(*),count(distinct (x.item_id,x.org_unit_id))
@@ -37,14 +37,34 @@ begin
  from jsonb_to_recordset(p_allocations) as x(item_id uuid,org_unit_id uuid,planned_quantity numeric);
  if v_count=0 or v_count<>v_distinct then raise exception 'Danh sách có dòng trùng hoặc không hợp lệ.'; end if;
  if exists(select 1 from jsonb_to_recordset(p_allocations) as x(item_id uuid,org_unit_id uuid,planned_quantity numeric)
-  where x.planned_quantity is null or x.planned_quantity<0) then
-  raise exception 'Số lượng phải được nhập và không được âm.';
+  where x.item_id is null or x.org_unit_id is null or x.planned_quantity is null or x.planned_quantity<0) then
+  raise exception 'Mặt hàng, đơn vị và số lượng phải được nhập hợp lệ; số lượng không được âm.';
  end if;
  if exists(select 1 from jsonb_to_recordset(p_allocations) as x(item_id uuid,org_unit_id uuid,planned_quantity numeric)
   where not exists(select 1 from public.ppe_plan_items pi where pi.plan_id=p_plan_id and pi.item_id=x.item_id)) then
   raise exception 'Có mặt hàng không thuộc kế hoạch quý này.';
  end if;
- delete from public.ppe_plan_unit_allocations where plan_id=p_plan_id;
+ if exists(
+  select 1
+  from jsonb_to_recordset(p_allocations) as x(item_id uuid,org_unit_id uuid,planned_quantity numeric)
+  where not exists(
+   select 1
+   from public.ppe_plan_departments pd
+   join public.org_departments d on d.id=pd.department_id
+   where pd.plan_id=p_plan_id and d.org_unit_id=x.org_unit_id
+  )
+ ) then
+  raise exception 'Có đơn vị nằm ngoài phạm vi phòng/bộ phận của kế hoạch.';
+ end if;
+
+ -- Replace only the item allocations included in this save payload.
+ -- Keep other selected items intact; remove orphan allocations for items no longer in the plan.
+ delete from public.ppe_plan_unit_allocations a
+ where a.plan_id=p_plan_id
+   and (
+    not exists(select 1 from public.ppe_plan_items pi where pi.plan_id=p_plan_id and pi.item_id=a.item_id)
+    or exists(select 1 from jsonb_to_recordset(p_allocations) as x(item_id uuid,org_unit_id uuid,planned_quantity numeric) where x.item_id=a.item_id)
+   );
  insert into public.ppe_plan_unit_allocations(plan_id,item_id,org_unit_id,planned_quantity)
  select p_plan_id,x.item_id,x.org_unit_id,x.planned_quantity
  from jsonb_to_recordset(p_allocations) as x(item_id uuid,org_unit_id uuid,planned_quantity numeric);
