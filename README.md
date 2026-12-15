@@ -126,3 +126,12 @@
 3. Hệ thống cập nhật đơn vị hiện tại và ghi lịch sử điều chuyển trong cùng giao dịch. Ngày hiệu lực tương lai chưa được hỗ trợ trong thao tác này; migration từ chối ngày tương lai để tránh cập nhật hồ sơ hiện tại trước thời điểm có hiệu lực.
 4. Dùng nút **Lịch sử** để tra cứu các lần điều chuyển đã ghi nhận. Các bản ghi lịch sử cũ vẫn được giữ nguyên.
 5. Sau điều chuyển, rà soát các kế hoạch BHLĐ đang ở trạng thái dự kiến. Phần cảnh báo và chốt lại danh sách nhân viên theo từng kế hoạch sẽ được hoàn thiện ở bước tiếp theo; hiện tại phần mềm không tự ý xóa dòng cấp phát.
+
+
+### 9. Snapshot nhân sự và rà soát điều chuyển trong kế hoạch BHLĐ
+1. Chạy migration `supabase/migrations/20261215_ppe_employee_snapshot_transfer_review.sql` sau migration điều chuyển nhân sự và các migration nền của kế hoạch BHLĐ.
+2. Khi lưu phạm vi kế hoạch, hệ thống chụp danh sách nhân viên đang làm việc thuộc các phòng/bộ phận đã chọn, kèm mã, họ tên, đơn vị, bộ phận và nhóm định mức tại thời điểm chụp. Snapshot hiện có không bị ghi đè khi lưu lại bản nháp.
+3. Với các kế hoạch nháp/đang rà soát đã tồn tại trước migration, hệ thống tạo snapshot nền theo dữ liệu hiện có tại thời điểm chạy migration; đây không phải dữ liệu lịch sử được khôi phục ngược.
+4. Nếu nhân viên trong snapshot được điều chuyển khi kế hoạch còn ở trạng thái nháp/đang rà soát, hệ thống tự tạo một mục trong phần **Rà soát nhân sự có điều chuyển** của kế hoạch.
+5. Người dùng có thể ghi nhận một trong ba phương án: giữ tại đơn vị cũ, chuyển theo đơn vị mới hoặc hủy dòng cấp phát. Quyết định được lưu cùng người xử lý và thời điểm.
+6. **Lưu ý:** phiên bản này mới ghi nhận snapshot và quyết định rà soát; chưa tự động sửa số lượng hoặc phân bổ đã tính. Sau khi xử lý, cần kiểm tra và lưu lại số lượng/phân bổ trước khi chốt. Kế hoạch đã chốt không nhận cảnh báo điều chuyển mới và không bị tự động thay đổi.
