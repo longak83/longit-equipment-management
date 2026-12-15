@@ -118,3 +118,11 @@
 4. Chỉ các dòng hợp lệ mới được nhập. Mã nhân viên đã có sẽ cập nhật thông tin; mã mới sẽ tạo hồ sơ mới. Người không có trong tệp không bị xóa hoặc tự động nghỉ việc. Trạng thái đang làm/ngừng hoạt động hiện có được giữ nguyên khi cập nhật.
 5. Hệ thống kiểm tra đơn vị và phòng/bộ phận có khớp nhau; lịch sử điều chuyển được ghi tự động trong cùng giao dịch cập nhật hồ sơ.
 6. Chỉ nhập dữ liệu cần thiết cho quản lý BHLĐ. Không đưa CCCD, địa chỉ, số điện thoại, email cá nhân, thông tin BHXH hoặc dữ liệu nhạy cảm vào tệp nhập.
+
+
+### 8. Điều chuyển nhân sự có ngày hiệu lực
+1. Chạy migration `supabase/migrations/20261215_employee_transfer_effective_date.sql` sau các migration nhân sự ở mục 6–7.
+2. Trong **Nhân sự**, dùng nút **Điều chuyển** để chọn đơn vị/phòng ban nhận, ngày hiệu lực và lý do hoặc số quyết định.
+3. Hệ thống cập nhật đơn vị hiện tại và ghi lịch sử điều chuyển trong cùng giao dịch. Ngày hiệu lực tương lai chưa được hỗ trợ trong thao tác này; migration từ chối ngày tương lai để tránh cập nhật hồ sơ hiện tại trước thời điểm có hiệu lực.
+4. Dùng nút **Lịch sử** để tra cứu các lần điều chuyển đã ghi nhận. Các bản ghi lịch sử cũ vẫn được giữ nguyên.
+5. Sau điều chuyển, rà soát các kế hoạch BHLĐ đang ở trạng thái dự kiến. Phần cảnh báo và chốt lại danh sách nhân viên theo từng kế hoạch sẽ được hoàn thiện ở bước tiếp theo; hiện tại phần mềm không tự ý xóa dòng cấp phát.
