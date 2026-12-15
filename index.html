@@ -1205,7 +1205,7 @@ async function savePpeEmployeeGroup(employeeId,groupCode){
 }
 async function savePpeEmployeeGroupBulk(scopeType,scopeId,groupCode){
  if(!canWriteEmployees()||!client||!session){toast('Bạn không có quyền thay đổi phân nhóm.');return}
- const rows=employeeRowsCache.filter(e=>e.employment_status==='active'&&employeeDepartments.some(d=>d.id===e.department_id&&d.ppe_scope_enabled===true)&&(scopeType==='unit'?e.org_unit_id===scopeId:e.department_id===scopeId));
+ const rows=employeeRowsCache.filter(e=>e.employment_status==='active'&&employeeDepartments.some(d=>d.id===e.department_id&&d.ppe_scope_enabled===true&&(scopeType==='unit'?d.org_unit_id===scopeId:e.department_id===scopeId)));
  if(!rows.length){toast('Không có nhân viên đang làm việc trong nhóm này.');return}
  const {error}=await client.from('employees').update({ppe_group_code:groupCode||null}).in('id',rows.map(e=>e.id));
  if(error){toast('Không lưu được phân nhóm hàng loạt: '+error.message);return}
@@ -1217,10 +1217,13 @@ function renderPpeEmployeeGroupManager(){
  const openDepts=new Set(Array.from(host.querySelectorAll('details.ppe-group-dept[open]')).map(x=>x.dataset.unitId+'|'+x.dataset.deptId));
  const q=employeeSortText($('ppeEmployeeGroupSearch')?.value||'');
  const eligibleEmployees=employeeRowsCache.filter(e=>e.employment_status==='active'&&employeeDepartments.some(d=>d.id===e.department_id&&d.ppe_scope_enabled===true));
- const rows=eligibleEmployees.filter(e=>!q||employeeSortText([e.full_name,e.employee_code,e.job_title,employeeOrgs.find(o=>o.id===e.org_unit_id)?.name,employeeDepartments.find(d=>d.id===e.department_id)?.name].join(' ')).includes(q));
+ // A department's org_unit_id is the authoritative parent. Employee.org_unit_id may be stale
+ // after legacy imports/transfers; grouping by it puts staff under the wrong unit.
+ const employeeDisplayUnitId=e=>employeeDepartments.find(d=>d.id===e.department_id)?.org_unit_id||e.org_unit_id||'unknown';
+ const rows=eligibleEmployees.filter(e=>!q||employeeSortText([e.full_name,e.employee_code,e.job_title,employeeOrgs.find(o=>o.id===employeeDisplayUnitId(e))?.name,employeeDepartments.find(d=>d.id===e.department_id)?.name].join(' ')).includes(q));
  const assigned=eligibleEmployees.filter(e=>e.ppe_group_code).length,total=eligibleEmployees.length;
  const summary=$('ppeEmployeeGroupSummary');if(summary)summary.textContent=assigned+'/'+total+' đã phân nhóm';
- const units=new Map();rows.forEach(e=>{const k=e.org_unit_id||'unknown';if(!units.has(k))units.set(k,[]);units.get(k).push(e)});
+ const units=new Map();rows.forEach(e=>{const k=employeeDisplayUnitId(e);if(!units.has(k))units.set(k,[]);units.get(k).push(e)});
  host.innerHTML=Array.from(units.entries()).map(([unitId,people])=>{
   const unit=employeeOrgs.find(o=>o.id===unitId),depts=new Map();people.forEach(e=>{const k=e.department_id||'unknown';if(!depts.has(k))depts.set(k,[]);depts.get(k).push(e)});
   const deptHtml=Array.from(depts.entries()).map(([deptId,staff])=>{
