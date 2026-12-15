@@ -57,6 +57,9 @@ begin
   if p_effective_date is null then
     raise exception 'Ngày hiệu lực không được để trống.';
   end if;
+  if p_effective_date > current_date then
+    raise exception 'Ngày hiệu lực không được ở tương lai. Điều chuyển có hiệu lực trong tương lai cần được lập lịch riêng.';
+  end if;
   if p_change_note is null or length(trim(p_change_note)) < 3 then
     raise exception 'Vui lòng nhập lý do điều chuyển.';
   end if;
