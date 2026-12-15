@@ -46,7 +46,7 @@
 <div id="employeeScopeTree" class="employee-scope-tree ppe-plan-scope"><div class="empty">Chưa tải danh mục đơn vị.</div></div><div class="ppe-plan-summary" id="ppePlanScopeSummary">Chưa chọn phạm vi.</div>
 <div class="modalactions"><button class="btn primary" type="button" onclick="continuePpePlan()">Tiếp tục</button></div></div>
 <div id="ppePlanStep2" class="hidden"><div class="ppe-plan-summary-grid"><div><small>Phạm vi đã chọn</small><b id="ppePlanSelectedCount">0 bộ phận</b></div><div><small>Nhân sự trong phạm vi</small><b id="ppePlanPeopleCount">0 người</b></div><div><small>Quý cấp phát</small><b>Q1 · Q2 · Q3 · Q4</b></div></div>
-<div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Chọn mặt hàng trang bị trong quý</b><p>Chỉ chọn những mặt hàng thực tế cần lập kế hoạch ở quý này. Đơn giá được lưu theo từng kế hoạch quý.</p></div><div id="ppePlanItemSummary" class="ppe-plan-summary">Chưa tải danh mục.</div></div><input class="input ppe-group-search" id="ppePlanItemSearch" placeholder="Tìm tên mặt hàng, mã hàng…" oninput="renderPpePlanItems()"><div id="ppePlanItemRows" class="tablewrap"><div class="empty">Đang tải danh mục BHLĐ…</div></div></div>
+<div class="ppe-group-panel" id="ppeTransferReviewPanel"><div class="ppe-group-panel-head"><div><b>Rà soát nhân sự có điều chuyển</b><p>Đối chiếu với danh sách nhân sự đã chụp tại thời điểm lập kế hoạch.</p></div><div id="ppeTransferReviewSummary" class="ppe-plan-summary">Chưa tải dữ liệu.</div></div><div id="ppeTransferReviewRows"><div class="empty">Chưa tải danh sách rà soát.</div></div><div class="ppe-plan-footnote">Phương án được ghi nhận để kiểm soát quyết định; phiên bản này chưa tự thay đổi số lượng hoặc phân bổ đã tính. Cần rà soát lại số liệu trước khi chốt kế hoạch.</div></div><div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Chọn mặt hàng trang bị trong quý</b><p>Chỉ chọn những mặt hàng thực tế cần lập kế hoạch ở quý này. Đơn giá được lưu theo từng kế hoạch quý.</p></div><div id="ppePlanItemSummary" class="ppe-plan-summary">Chưa tải danh mục.</div></div><input class="input ppe-group-search" id="ppePlanItemSearch" placeholder="Tìm tên mặt hàng, mã hàng…" oninput="renderPpePlanItems()"><div id="ppePlanItemRows" class="tablewrap"><div class="empty">Đang tải danh mục BHLĐ…</div></div></div>
 <div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Tính số lượng và kinh phí dự kiến</b><p>Số lượng lấy từ nhân sự đã phân nhóm và định mức chụp cho kế hoạch. Định mức luân phiên 0,5 cần xác nhận thủ công.</p></div><div id="ppePlanCalcSummary" class="ppe-plan-summary">Chưa tính toán.</div></div><div id="ppePlanCalcRows" class="tablewrap"><div class="empty">Chọn mặt hàng và lưu phân nhóm để xem tính toán.</div></div></div><div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Phân bổ theo Xí nghiệp/đơn vị</b><p>Thống kê nhân sự theo nhóm tại từng đơn vị; cho phép điều chỉnh số lượng thực tế riêng từng Xí nghiệp.</p></div><div id="ppePlanUnitSummary" class="ppe-plan-summary">Chưa phân bổ.</div></div><div id="ppePlanUnitRows" class="tablewrap"><div class="empty">Chọn mặt hàng và lưu số lượng để phân bổ.</div></div><button class="btn" type="button" onclick="savePpePlanUnitAllocations()">Lưu phân bổ theo đơn vị</button></div><div class="ppe-plan-rules"><b>Nguyên tắc đã thống nhất</b><ul><li>Tính theo nhân sự đang làm việc thuộc phạm vi đã chọn.</li><li>Phân bổ theo quý, có hỗ trợ định mức lẻ.</li><li>Định mức 0,5 xử lý theo chu kỳ hai năm và phân bổ nguyên đôi theo lượt.</li><li>Mỗi kế hoạch có phạm vi riêng, không thay đổi phạm vi kế hoạch khác.</li></ul></div>
 <div class="modalactions"><button class="btn" type="button" onclick="backPpePlan()">Quay lại</button><button class="btn primary" id="ppePlanSaveDraftBtn" type="button" onclick="savePpePlanDraft()">Lưu bản nháp</button><button class="btn primary" id="ppePlanSaveItemsBtn" type="button" onclick="savePpePlanItems()">Lưu mặt hàng quý</button><button class="btn" type="button" onclick="savePpePlanQuantities()">Lưu số lượng dự kiến</button><button class="btn" type="button" onclick="closePpeScopePlan()">Đóng bản xem trước</button></div></div>
 <div class="ppe-plan-footnote">Mỗi kế hoạch thuộc một quý. Chỉ các mặt hàng được chọn mới được đưa vào kế hoạch; cuối năm có thể tổng hợp các kế hoạch đã lập của cả bốn quý.</div></div></div>
@@ -1185,6 +1185,7 @@ async function continuePpePlan(){
  $('ppePlanSelectedCount').textContent=ppePlanSelectedDepartmentIds.size+' bộ phận';$('ppePlanPeopleCount').textContent=people+' người';
  $('ppePlanStep1').classList.add('hidden');$('ppePlanStep2').classList.remove('hidden');$('ppeStepBadge1').classList.remove('active');$('ppeStepBadge2').classList.add('active');
  await loadPpePlanEmployeeGroups();
+ await loadPpePlanTransferReviews();
  await loadPpePlanCatalogItems();
 }
 const ppeAllowanceGroups=[
@@ -1235,6 +1236,36 @@ function renderPpeEmployeeGroupManager(){
 async function loadPpePlanEmployeeGroups(){
  ppePlanEmployeeRows=employeeRowsCache.filter(e=>e.employment_status==='active'&&ppePlanSelectedDepartmentIds.has(e.department_id));
  ppePlanGroupAssignments=new Map(ppePlanEmployeeRows.map(e=>[e.id,e.ppe_group_code||'']));
+}
+async function loadPpePlanTransferReviews(){
+ const host=$("ppeTransferReviewRows"),summary=$("ppeTransferReviewSummary");
+ if(!host||!ppePlanDraftId){if(host)host.innerHTML="<div class='empty'>Lưu bản nháp để theo dõi điều chuyển.</div>";return}
+ host.innerHTML="<div class='empty'>Đang tải danh sách rà soát…</div>";
+ try{
+  const {data,error}=await client.from("ppe_plan_transfer_reviews").select("id,employee_code_snapshot,full_name_snapshot,from_org_unit_name,from_department_name,to_org_unit_name,to_department_name,effective_date,change_note,resolution,resolution_note,resolved_at").eq("plan_id",ppePlanDraftId).order("created_at",{ascending:false});
+  if(error)throw error;
+  const rows=data||[],pending=rows.filter(x=>!x.resolution).length;
+  if(summary)summary.textContent=rows.length+" biến động · "+pending+" chờ xử lý";
+  if(!rows.length){host.innerHTML="<div class='empty'>Chưa phát sinh điều chuyển ảnh hưởng đến danh sách nhân sự đã chụp.</div>";return}
+  const labels={keep_original:"Giữ tại đơn vị cũ",move_to_new_unit:"Chuyển theo đơn vị mới",cancel_line:"Hủy dòng cấp phát"};
+  host.innerHTML="<div class='tablewrap'><table><thead><tr><th>Nhân viên</th><th>Trước điều chuyển</th><th>Sau điều chuyển</th><th>Ngày hiệu lực / lý do</th><th>Trạng thái / xử lý</th></tr></thead><tbody>"+rows.map(x=>{
+   const from=esc(x.from_org_unit_name)+" · "+esc(x.from_department_name);
+   const to=esc(x.to_org_unit_name)+" · "+esc(x.to_department_name);
+   const detail=esc(x.effective_date||"")+"<br><small>"+esc(x.change_note||"")+"</small>";
+   const status=x.resolution?"<b>"+labels[x.resolution]+"</b><small class='muted'>Đã xử lý "+(x.resolved_at?new Date(x.resolved_at).toLocaleString("vi-VN"):"")+"</small>":"<span class='pill warn'>Chờ rà soát</span><div class='ppe-scope-actions'><button class='btn' type='button' onclick=\"resolvePpePlanTransferReview('"+x.id+"','keep_original')\">Giữ cũ</button><button class='btn' type='button' onclick=\"resolvePpePlanTransferReview('"+x.id+"','move_to_new_unit')\">Chuyển mới</button><button class='btn danger' type='button' onclick=\"resolvePpePlanTransferReview('"+x.id+"','cancel_line')\">Hủy dòng</button></div>";
+   return "<tr><td><b>"+esc(x.full_name_snapshot)+"</b><small class='muted'>"+esc(x.employee_code_snapshot)+"</small></td><td>"+from+"</td><td>"+to+"</td><td>"+detail+"</td><td>"+status+(x.resolution_note?"<small>"+esc(x.resolution_note)+"</small>":"")+"</td></tr>";
+  }).join("")+"</tbody></table></div>";
+ }catch(error){host.innerHTML="<div class='empty'>Không tải được danh sách rà soát: "+esc(error.message||error)+". Hãy kiểm tra migration snapshot/transfer review.</div>";if(summary)summary.textContent="Không tải được"}
+}
+async function resolvePpePlanTransferReview(id,resolution){
+ const labels={keep_original:"Giữ nguyên tại đơn vị cũ",move_to_new_unit:"Chuyển theo đơn vị mới",cancel_line:"Hủy dòng cấp phát"};
+ if(!confirm("Xác nhận phương án: "+labels[resolution]+"?"))return;
+ try{
+  const {error}=await client.rpc("ppe_resolve_plan_transfer_review",{p_review_id:id,p_resolution:resolution,p_note:null});
+  if(error)throw error;
+  toast("Đã ghi nhận phương án rà soát. Hãy kiểm tra lại số lượng/phân bổ trước khi chốt.");
+  await loadPpePlanTransferReviews();
+ }catch(error){toast("Không lưu được phương án rà soát: "+(error.message||error))}
 }
 async function loadPpePlanCatalogItems(){
  const host=$('ppePlanItemRows');if(!host)return;
