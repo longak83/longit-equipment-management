@@ -1001,9 +1001,12 @@ function renderEmployeeDashboard(){
   rows.forEach(e=>{const title=String(e.job_title||'').trim()||'Chưa có chức danh';counts.set(title,(counts.get(title)||0)+1)});
   return [...counts.entries()].sort((a,b)=>a[0]==='Chưa có chức danh'?1:b[0]==='Chưa có chức danh'?-1:a[0].localeCompare(b[0],'vi')).map(([title,count])=>count+' '+title).join(' · ');
  };
+ const displayUnitId=e=>employeeDepartments.find(d=>d.id===e.department_id)?.org_unit_id||e.org_unit_id||null;
  const units=employeeOrgs.slice().sort((a,b)=>(a.sort_order??999)-(b.sort_order??999)||String(a.name).localeCompare(String(b.name),'vi'));
  host.innerHTML=units.map(o=>{
-  const unitRows=employeeRowsCache.filter(e=>e.org_unit_id===o.id);
+  // Dashboard follows the department's owning unit, matching PPE grouping.
+  // Fall back to employee.org_unit_id only when the employee has no valid department.
+  const unitRows=employeeRowsCache.filter(e=>displayUnitId(e)===o.id);
   const unitActive=unitRows.filter(e=>e.employment_status==='active');
   const departments=employeeDepartments.filter(d=>d.org_unit_id===o.id).sort((a,b)=>(a.sort_order??999)-(b.sort_order??999)||String(a.name).localeCompare(String(b.name),'vi'));
   const departmentHtml=departments.map(d=>{
@@ -1021,7 +1024,7 @@ function renderEmployeeDashboard(){
   const off=unitRows.filter(e=>e.employment_status!=='active').length;
   return '<details class="hr-unit-card"><summary><span class="hr-unit-label"><b class="hr-unit-name">'+esc(o.name)+'</b><small>'+esc(titleCounts(unitActive))+'</small></span><span class="hr-unit-count">'+unitActive.length+' người <small>· '+off+' ngừng</small></span></summary><div class="hr-unit-body">'+(departmentHtml||'<div class="muted">Chưa có phòng / bộ phận.</div>')+unassignedHtml+reviewEmployeesHtml+'</div></details>';
  }).join('')||'<div class="empty">Chưa có danh mục đơn vị.</div>';
- const outside=active.filter(e=>!employeeOrgs.some(o=>o.id===e.org_unit_id)).length;
+ const outside=active.filter(e=>!employeeOrgs.some(o=>o.id===displayUnitId(e))).length;
  review.textContent=outside?outside+' hồ sơ đang làm việc chưa gắn với đơn vị trong danh mục. Vui lòng rà soát.':'Cơ cấu hiển thị theo đúng chức danh đã nhập; chức danh trống được tách riêng để rà soát. Mã nhân viên được ẩn trong Dashboard.';
 }
 let ppePlanSelectedDepartmentIds=new Set();
