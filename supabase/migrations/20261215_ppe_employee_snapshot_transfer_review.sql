@@ -65,8 +65,8 @@ begin
  select new.plan_id,e.id,e.employee_code,e.full_name,e.employment_status,e.org_unit_id,
         coalesce(u.name,'Chưa xác định'),e.department_id,coalesce(d.name,'Chưa phân bộ phận'),e.ppe_group_code
  from public.employees e
+ join public.org_departments d on d.id=e.department_id and d.ppe_scope_enabled=true
  left join public.org_units u on u.id=e.org_unit_id
- left join public.org_departments d on d.id=e.department_id
  where e.employment_status='active' and e.department_id=new.department_id
  on conflict(plan_id,employee_id) do nothing;
  return new;
@@ -87,8 +87,8 @@ select pd.plan_id,e.id,e.employee_code,e.full_name,e.employment_status,e.org_uni
 from public.ppe_plan_departments pd
 join public.ppe_plans p on p.id=pd.plan_id and p.status in('draft','review')
 join public.employees e on e.department_id=pd.department_id and e.employment_status='active'
+join public.org_departments d on d.id=e.department_id and d.ppe_scope_enabled=true
 left join public.org_units u on u.id=e.org_unit_id
-left join public.org_departments d on d.id=e.department_id
 on conflict(plan_id,employee_id) do nothing;
 
 create or replace function public.ppe_queue_employee_transfer_review()
