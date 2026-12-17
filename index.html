@@ -1345,10 +1345,7 @@ function ppeQuarterAllowance(item,norm,quarter,planYear,issueQuarter){
  if(allowance===6)return (q===2||q===4)?3:0;
  if(allowance===4)return 1;
  if(allowance===1)return Number(issueQuarter)===q?1:0;
- if(allowance===0.5){
-  const year=Number(planYear)||new Date().getFullYear();
-  return (year%2===0?Math.ceil:Math.floor)(Number(norm.headcount||0)*0.5);
- }
+ if(allowance===0.5)return Number(issueQuarter)===q?0.5:0;
  return null;
 }
 async function loadPpePlanCalculation(){
@@ -1369,9 +1366,11 @@ async function loadPpePlanCalculation(){
    const breakdown=snaps.filter(n=>n.item_id===item.id).map(n=>{
     const count=counts.get(n.group_code)||0,rule=n.allocation_rule||'quarterly';
     const name=employeeSortText(item.item_name||''),soap=name.includes('xa phong')&&String(item.unit||'').toLowerCase()==='kg';
-    const manual=rule==='manual'||(Number(n.allowance)===1&&!soap&&!n.issue_quarter)||(Number(n.allowance)===2);
+    const manual=rule==='manual'||((Number(n.allowance)===1||Number(n.allowance)===0.5)&&!soap&&!n.issue_quarter)||(Number(n.allowance)===2);
     const per=manual?null:ppeQuarterAllowance(item,{...n,headcount:count},q,planYear,n.issue_quarter);
-    return {group_code:n.group_code,allowance:Number(n.allowance),count,manual,issue_quarter:n.issue_quarter,quantity:per===null?null:per*count};
+    const raw=per===null?null:per*count;
+    const quantity=raw===null?null:(Number(n.allowance)===0.5?(planYear%2===0?Math.ceil(raw):Math.floor(raw)):raw);
+    return {group_code:n.group_code,allowance:Number(n.allowance),count,manual,issue_quarter:n.issue_quarter,quantity};
    });
    const hasManual=breakdown.some(x=>x.manual)||breakdown.length===0;
    const suggested=hasManual?null:breakdown.reduce((s,x)=>s+(x.quantity||0),0);
@@ -1403,7 +1402,7 @@ function renderPpePlanCalculation(){
  if(!ppePlanCalcRows.length){host.innerHTML='<div class="empty">Chưa có mặt hàng được chọn cho quý này.</div>';if(summary)summary.textContent='Chưa có mặt hàng';return}
  const money=n=>Number(n||0).toLocaleString('vi-VN',{maximumFractionDigits:0});
  host.innerHTML='<table><thead><tr><th>Mặt hàng</th><th>Định mức / nhóm</th><th>Số lượng quý</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>'+ppePlanCalcRows.map(x=>{
-  const detail=x.breakdown.map(b=>{const g=ppeAllowanceGroups.find(z=>z.code===b.group_code);const selector=b.allowance===1&&!employeeSortText(x.name).includes('xa phong')?'<label class="small">Quý cấp <select class="input" style="padding:5px" onchange="setPpePlanNormQuarter(\\''+x.item_id+'\\',\\''+b.group_code+'\\',this.value)"><option value="">Chọn quý</option>'+[1,2,3,4].map(q=>'<option value="'+q+'" '+(Number(b.issue_quarter)===q?'selected':'')+'>Q'+q+'</option>').join('')+'</select></label>':'';return '<div>'+esc(g?.name||b.group_code)+': '+b.allowance+' × '+b.count+' người'+selector+(b.manual?' <b class="muted">(cần chọn quý/kiểm tra phân bổ)</b>':' = '+Number(b.quantity||0).toLocaleString('vi-VN',{maximumFractionDigits:3}))+'</div>'}).join('');
+  const detail=x.breakdown.map(b=>{const g=ppeAllowanceGroups.find(z=>z.code===b.group_code);const selector=(b.allowance===1||b.allowance===0.5)&&!employeeSortText(x.name).includes('xa phong')?'<label class="small">Quý cấp <select class="input" style="padding:5px" onchange="setPpePlanNormQuarter(\\''+x.item_id+'\\',\\''+b.group_code+'\\',this.value)"><option value="">Chọn quý</option>'+[1,2,3,4].map(q=>'<option value="'+q+'" '+(Number(b.issue_quarter)===q?'selected':'')+'>Q'+q+'</option>').join('')+'</select></label>':'';return '<div>'+esc(g?.name||b.group_code)+': '+b.allowance+' × '+b.count+' người'+selector+(b.manual?' <b class="muted">(cần chọn quý/kiểm tra phân bổ)</b>':' = '+Number(b.quantity||0).toLocaleString('vi-VN',{maximumFractionDigits:3}))+'</div>'}).join('');
   const q=x.quantity;
   return '<tr><td><b>'+esc(x.name)+'</b><small class="muted">'+esc(x.unit)+'</small></td><td>'+detail+'</td><td><input class="input" style="min-width:100px" type="number" min="0" step="0.001" value="'+(q===null?'':q)+'" placeholder="'+(x.hasManual?'Nhập thủ công':'Tự tính')+'" onchange="setPpePlanQuantity(\''+x.item_id+'\',this.value)"></td><td>'+money(x.price)+'</td><td>'+(q===null?'Chưa xác định':money(q*x.price))+'</td></tr>';
  }).join('')+'</tbody></table>';
@@ -1441,7 +1440,7 @@ async function buildPpeUnitAllocations(){
  }catch(error){host.innerHTML='<div class="empty">Chưa đọc được phân bổ đã lưu. Cần áp dụng migration phân bổ theo đơn vị.</div>';return}
  ppePlanUnitRows=[];
  ppePlanCalcRows.forEach(item=>Array.from(units.values()).forEach(unit=>{
-  const groups=item.breakdown.map(n=>{const count=unit.groups.get(n.group_code)||0;return {group_code:n.group_code,count,manual:n.manual,quantity:n.manual?null:ppeQuarterAllowance({item_name:item.name,unit:item.unit},{...n,headcount:count},Number($('ppePlanQuarter').value)||1,Number($('ppePlanYear').value),n.issue_quarter)*count}});
+  const groups=item.breakdown.map(n=>{const count=unit.groups.get(n.group_code)||0;return {group_code:n.group_code,count,manual:n.manual,quantity:n.manual?null:(()=>{const raw=ppeQuarterAllowance({item_name:item.name,unit:item.unit},{...n,headcount:count},Number($('ppePlanQuarter').value)||1,Number($('ppePlanYear').value),n.issue_quarter)*count;return Number(n.allowance)===0.5?(Number($('ppePlanYear').value)%2===0?Math.ceil(raw):Math.floor(raw)):raw})()}});
   const manual=groups.some(x=>x.manual),suggested=manual?null:groups.reduce((s,x)=>s+(x.quantity||0),0);
   const key=ppeUnitKey(item.item_id,unit.id),quantity=saved.has(key)?saved.get(key):suggested;
   ppePlanUnitRows.push({item_id:item.item_id,item_name:item.name,unit:item.unit,unit_price:item.price,org_unit_id:unit.id,org_unit_name:unit.name,groups,manual,quantity});
