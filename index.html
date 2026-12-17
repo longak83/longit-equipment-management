@@ -1392,7 +1392,8 @@ async function setPpePlanNormQuarter(itemId,groupCode,value){
 }
 function setPpePlanQuantity(id,value){
  if(String(value).trim()===''){ppePlanItemQuantities.delete(id)}else{
-  const n=Number(value);if(!Number.isFinite(n)||n<0){toast('Số lượng phải là số không âm.');return}
+  const n=Number(value),item=ppePlanCatalogItems.find(x=>x.id===id),decimal=employeeSortText(item?.item_name||'').includes('xa phong')&&String(item?.unit||'').toLowerCase()==='kg';
+  if(!Number.isFinite(n)||n<0||(!decimal&&!Number.isInteger(n))){toast(decimal?'Số lượng phải là số không âm.':'Mặt hàng này chỉ được nhập số nguyên.');return}
   ppePlanItemQuantities.set(id,n);
  }
  renderPpePlanCalculation();
@@ -1450,7 +1451,7 @@ async function buildPpeUnitAllocations(){
 function setPpePlanUnitQuantity(itemId,unitId,value){
  const row=ppePlanUnitRows.find(x=>x.item_id===itemId&&x.org_unit_id===unitId);if(!row)return;
  if(String(value).trim()==='')row.quantity=null;
- else{const n=Number(value);if(!Number.isFinite(n)||n<0){toast('Số lượng phải là số không âm.');return}row.quantity=n}
+ else{const n=Number(value),decimal=employeeSortText(row.item_name).includes('xa phong')&&String(row.unit).toLowerCase()==='kg';if(!Number.isFinite(n)||n<0||(!decimal&&!Number.isInteger(n))){toast(decimal?'Số lượng phải là số không âm.':'Mặt hàng này chỉ được nhập số nguyên.');return}row.quantity=n}
  renderPpePlanUnitAllocations();
 }
 function renderPpePlanUnitAllocations(){
