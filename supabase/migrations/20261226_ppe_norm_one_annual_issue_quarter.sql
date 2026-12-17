@@ -50,10 +50,10 @@ begin
     raise exception 'Không tìm thấy dòng định mức trong kế hoạch.';
   end if;
 
-  if v_allowance <> 1 or lower(coalesce(v_unit,'')) = 'kg'
+  if v_allowance not in (1,0.5) or lower(coalesce(v_unit,'')) = 'kg'
      or lower(coalesce(v_item_name,'')) like '%xà phòng%'
      or lower(coalesce(v_item_name,'')) like '%xa phong%' then
-    raise exception 'Chỉ mặt hàng định mức 1 đơn vị/người/năm mới được chọn một quý cấp phát.';
+    raise exception 'Chỉ mặt hàng định mức 1 đơn vị hoặc 0,5 đơn vị/người/năm mới được chọn một quý cấp phát.';
   end if;
 
   update public.ppe_plan_item_snapshots
