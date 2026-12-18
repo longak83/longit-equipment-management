@@ -47,7 +47,7 @@
 <div class="modalactions"><button class="btn primary" type="button" onclick="continuePpePlan()">Tiếp tục</button></div></div>
 <div id="ppePlanStep2" class="hidden"><div class="ppe-plan-summary-grid"><div><small>Phạm vi đã chọn</small><b id="ppePlanSelectedCount">0 bộ phận</b></div><div><small>Nhân sự trong phạm vi</small><b id="ppePlanPeopleCount">0 người</b></div><div><small>Quý cấp phát</small><b>Q1 · Q2 · Q3 · Q4</b></div></div>
 <div class="ppe-group-panel" id="ppeTransferReviewPanel"><div class="ppe-group-panel-head"><div><b>Rà soát nhân sự có điều chuyển</b><p>Đối chiếu với danh sách nhân sự đã chụp tại thời điểm lập kế hoạch.</p></div><div id="ppeTransferReviewSummary" class="ppe-plan-summary">Chưa tải dữ liệu.</div></div><div id="ppeTransferReviewRows"><div class="empty">Chưa tải danh sách rà soát.</div></div><div class="ppe-plan-footnote">Phương án được ghi nhận để kiểm soát quyết định; phiên bản này chưa tự thay đổi số lượng hoặc phân bổ đã tính. Cần rà soát lại số liệu trước khi chốt kế hoạch.</div></div><div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Chọn mặt hàng trang bị trong quý</b><p>Chỉ chọn những mặt hàng thực tế cần lập kế hoạch ở quý này. Đơn giá được lưu theo từng kế hoạch quý.</p></div><div id="ppePlanItemSummary" class="ppe-plan-summary">Chưa tải danh mục.</div></div><input class="input ppe-group-search" id="ppePlanItemSearch" placeholder="Tìm tên mặt hàng, mã hàng…" oninput="renderPpePlanItems()"><div id="ppePlanItemRows" class="tablewrap"><div class="empty">Đang tải danh mục BHLĐ…</div></div></div>
-<div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Tính số lượng và kinh phí dự kiến</b><p>Số lượng lấy từ nhân sự đã phân nhóm và định mức chụp cho kế hoạch. Định mức luân phiên 0,5 cần xác nhận thủ công.</p></div><div id="ppePlanCalcSummary" class="ppe-plan-summary">Chưa tính toán.</div></div><div id="ppePlanCalcRows" class="tablewrap"><div class="empty">Chọn mặt hàng và lưu phân nhóm để xem tính toán.</div></div></div><div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Phân bổ theo Xí nghiệp/đơn vị</b><p>Thống kê nhân sự theo nhóm tại từng đơn vị; cho phép điều chỉnh số lượng thực tế riêng từng Xí nghiệp.</p></div><div id="ppePlanUnitSummary" class="ppe-plan-summary">Chưa phân bổ.</div></div><div id="ppePlanUnitTabs" class="ppe-unit-tabs"></div><div id="ppePlanUnitRows" class="tablewrap"><div class="empty">Chọn mặt hàng và lưu số lượng để phân bổ.</div></div><button class="btn" type="button" onclick="savePpePlanUnitAllocations()">Lưu phân bổ theo đơn vị</button></div><div class="ppe-plan-rules"><b>Nguyên tắc đã thống nhất</b><ul><li>Tính theo nhân sự đang làm việc thuộc phạm vi đã chọn.</li><li>Phân bổ theo quý, có hỗ trợ định mức lẻ.</li><li>Định mức 0,5 xử lý theo chu kỳ hai năm và phân bổ nguyên đôi theo lượt.</li><li>Mỗi kế hoạch có phạm vi riêng, không thay đổi phạm vi kế hoạch khác.</li></ul></div>
+<div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Tính số lượng và kinh phí dự kiến</b><p>Số lượng lấy từ nhân sự đã phân nhóm và định mức chụp cho kế hoạch. Định mức luân phiên 0,5 cần xác nhận thủ công.</p></div><div id="ppePlanCalcSummary" class="ppe-plan-summary">Chưa tính toán.</div></div><div id="ppePlanCalcRows" class="tablewrap"><div class="empty">Chọn mặt hàng và lưu phân nhóm để xem tính toán.</div></div></div><div class="ppe-group-panel"><div class="ppe-group-panel-head"><div><b>Phân bổ theo Xí nghiệp/đơn vị</b><p>Thống kê nhân sự theo nhóm tại từng đơn vị; cho phép điều chỉnh số lượng thực tế riêng từng Xí nghiệp.</p></div><div id="ppePlanUnitSummary" class="ppe-plan-summary">Chưa phân bổ.</div></div><div id="ppePlanUnitTabs" class="ppe-unit-tabs"></div><div id="ppePlanUnitRows" class="tablewrap"><div class="empty">Chọn mặt hàng và lưu số lượng để phân bổ.</div></div><button class="btn" type="button" onclick="savePpePlanUnitAllocations()">Lưu phân bổ theo đơn vị</button><button class="btn primary" type="button" onclick="exportPpeQuarterPlanExcel()">Xuất Excel</button></div><div class="ppe-plan-rules"><b>Nguyên tắc đã thống nhất</b><ul><li>Tính theo nhân sự đang làm việc thuộc phạm vi đã chọn.</li><li>Phân bổ theo quý, có hỗ trợ định mức lẻ.</li><li>Định mức 0,5 xử lý theo chu kỳ hai năm và phân bổ nguyên đôi theo lượt.</li><li>Mỗi kế hoạch có phạm vi riêng, không thay đổi phạm vi kế hoạch khác.</li></ul></div>
 <div class="modalactions"><button class="btn" type="button" onclick="backPpePlan()">Quay lại</button><button class="btn primary" id="ppePlanSaveDraftBtn" type="button" onclick="savePpePlanDraft()">Lưu bản nháp</button><button class="btn primary" id="ppePlanSaveItemsBtn" type="button" onclick="savePpePlanItems()">Lưu mặt hàng quý</button><button class="btn" type="button" onclick="savePpePlanQuantities()">Lưu số lượng dự kiến</button><button class="btn" type="button" onclick="closePpeScopePlan()">Đóng bản xem trước</button></div></div>
 <div class="ppe-plan-footnote">Mỗi kế hoạch thuộc một quý. Chỉ các mặt hàng được chọn mới được đưa vào kế hoạch; cuối năm có thể tổng hợp các kế hoạch đã lập của cả bốn quý.</div></div></div>
 <section class="section" id="ppeAnnual">
@@ -1478,6 +1478,75 @@ function renderPpePlanUnitAllocations(){
  }).join('')+'</tbody></table>';
  const all=ppePlanUnitRows.filter(x=>x.quantity!==null),qty=all.reduce((s,x)=>s+x.quantity,0),cost=all.reduce((s,x)=>s+x.quantity*x.unit_price,0);
  if(summary)summary.innerHTML='<b>'+units.length+' đơn vị · '+ppePlanUnitRows.length+' dòng · '+money(qty)+' đơn vị tính · '+money(cost)+' đồng</b>';
+}
+function exportPpeQuarterPlanExcel(){
+ if(!window.XLSX){toast('Thư viện Excel chưa sẵn sàng.');return}
+ if(!ppePlanDraftId){toast('Hãy lưu bản nháp kế hoạch trước khi xuất Excel.');return}
+ if(!ppePlanUnitRows.length){toast('Chưa có dữ liệu phân bổ theo đơn vị để xuất.');return}
+ const year=Number($('ppePlanYear')?.value||new Date().getFullYear());
+ const quarter=Number($('ppePlanQuarter')?.value||1);
+ const quarterLabel='Q'+quarter;
+ const planName=$('ppePlanName')?.value?.trim()||('Kế hoạch BHLĐ '+quarterLabel+'/'+year);
+ const unitRows=ppePlanUnitRows.slice().sort((a,b)=>a.org_unit_name.localeCompare(b.org_unit_name,'vi')||a.item_name.localeCompare(b.item_name,'vi'));
+ const defined=unitRows.filter(x=>x.quantity!==null&&x.quantity!==undefined);
+ const totalQuantity=defined.reduce((sum,x)=>sum+Number(x.quantity||0),0);
+ const totalCost=defined.reduce((sum,x)=>sum+Number(x.quantity||0)*Number(x.unit_price||0),0);
+ const itemMap=new Map();
+ unitRows.forEach(x=>{
+  const key=x.item_id;
+  if(!itemMap.has(key))itemMap.set(key,{name:x.item_name,unit:x.unit,price:x.unit_price,quantity:0,cost:0,missing:false});
+  const row=itemMap.get(key);
+  if(x.quantity===null||x.quantity===undefined)row.missing=true;
+  else{row.quantity+=Number(x.quantity||0);row.cost+=Number(x.quantity||0)*Number(x.unit_price||0)}
+ });
+ const summaryRows=[['CÔNG TY CỔ PHẦN THÔNG TIN TÍN HIỆU ĐƯỜNG SẮT SÀI GÒN'],['KẾ HOẠCH CẤP PHÁT BẢO HỘ LAO ĐỘNG'],['Tên kế hoạch',planName],['Năm',year],['Quý',quarterLabel],[],['STT','Mặt hàng','ĐVT','Tổng số lượng dự kiến','Đơn giá (đồng)','Thành tiền (đồng)']];
+ let index=0;
+ itemMap.forEach(x=>summaryRows.push([++index,x.name,x.unit,x.missing?'Chưa xác định':x.quantity,x.price,x.missing?'':x.cost]));
+ summaryRows.push([],['','','TỔNG CỘNG',totalQuantity,'',totalCost]);
+ const allocationRows=[['PHÂN BỔ CHI TIẾT THEO XÍ NGHIỆP / ĐƠN VỊ'],['Kế hoạch',planName,'Năm',year,'Quý',quarterLabel],[],['STT','Đơn vị','Mặt hàng','ĐVT','Nhóm định mức / nhân sự','Số lượng dự kiến','Đơn giá (đồng)','Thành tiền (đồng)']];
+ unitRows.forEach((x,i)=>{
+  const details=x.groups.filter(g=>g.count||g.manual).map(g=>{
+   const norm=ppePlanCalcRows.find(item=>item.item_id===x.item_id)?.breakdown.find(n=>n.group_code===g.group_code);
+   const groupName=ppeAllowanceGroups.find(z=>z.code===g.group_code)?.name||g.group_code;
+   return groupName+': '+g.count+' người'+(norm?' · định mức '+norm.allowance:'')+(g.manual?' · thủ công':' · '+Number(g.quantity||0).toLocaleString('vi-VN',{maximumFractionDigits:3}));
+  }).join('; ');
+  allocationRows.push([i+1,x.org_unit_name,x.item_name,x.unit,details,x.quantity===null?'Chưa xác định':Number(x.quantity),Number(x.unit_price||0),x.quantity===null?'':Number(x.quantity)*Number(x.unit_price||0)]);
+ });
+ allocationRows.push([],['','','','','TỔNG CỘNG',totalQuantity,'',totalCost]);
+ const groupRows=[['CHI TIẾT NHÂN SỰ VÀ ĐỊNH MỨC THEO NHÓM'],['Kế hoạch',planName,'Năm',year,'Quý',quarterLabel],[],['STT','Đơn vị','Mặt hàng','Nhóm định mức','Số nhân sự','Định mức năm','Số lượng nhóm trong quý','Ghi chú']];
+ let groupIndex=0;
+ unitRows.forEach(x=>x.groups.filter(g=>g.count||g.manual).forEach(g=>{
+  const norm=ppePlanCalcRows.find(item=>item.item_id===x.item_id)?.breakdown.find(n=>n.group_code===g.group_code);
+  groupRows.push([++groupIndex,x.org_unit_name,x.item_name,ppeAllowanceGroups.find(z=>z.code===g.group_code)?.name||g.group_code,g.count,norm?.allowance??'',g.quantity===null?'Chưa xác định':Number(g.quantity),g.manual?'Cần kiểm tra / nhập thủ công':'']);
+ }));
+ const infoRows=[['THÔNG TIN XUẤT FILE'],['Tên kế hoạch',planName],['Năm',year],['Quý',quarterLabel],['Mã kế hoạch',ppePlanDraftId],['Thời điểm xuất',new Date().toLocaleString('vi-VN')],['Số đơn vị',new Set(unitRows.map(x=>x.org_unit_id)).size],['Số dòng phân bổ',unitRows.length],['Số dòng đã xác định số lượng',defined.length],['Số dòng cần bổ sung',unitRows.length-defined.length],['Tổng số lượng dự kiến',totalQuantity],['Tổng kinh phí dự kiến (đồng)',totalCost],[],['Lưu ý','File phản ánh số liệu đang hiển thị trên màn hình tại thời điểm xuất. Nếu vừa chỉnh sửa số lượng, hãy lưu phân bổ theo đơn vị trước để đồng bộ lên hệ thống.']];
+ const wb=XLSX.utils.book_new();
+ const addSheet=(name,rows,widths,headerRow)=>{
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=widths.map(w=>({wch:w}));
+  if(headerRow!==null&&rows.length>headerRow)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:headerRow,c:0},e:{r:rows.length-1,c:rows[headerRow].length-1}})};
+  XLSX.utils.book_append_sheet(wb,ws,name);
+  return ws;
+ };
+ const wsSummary=addSheet('Tong hop',summaryRows,[8,34,12,22,20,22],6);
+ const wsUnits=addSheet('Theo don vi',allocationRows,[8,30,30,12,64,20,20,22],3);
+ const wsGroups=addSheet('Chi tiet nhom',groupRows,[8,30,30,26,14,16,24,30],3);
+ addSheet('Thong tin',infoRows,[30,72],null);
+ const setFormat=(ws,col,start,end,format)=>{
+  for(let r=start;r<=end;r++){const cell=ws[XLSX.utils.encode_cell({r,c:col})];if(cell&&typeof cell.v==='number')cell.z=format}
+ };
+ setFormat(wsSummary,3,7,summaryRows.length-1,'#,##0.###');
+ setFormat(wsSummary,4,7,summaryRows.length-1,'#,##0');
+ setFormat(wsSummary,5,7,summaryRows.length-1,'#,##0');
+ setFormat(wsUnits,5,4,allocationRows.length-1,'#,##0.###');
+ setFormat(wsUnits,6,4,allocationRows.length-1,'#,##0');
+ setFormat(wsUnits,7,4,allocationRows.length-1,'#,##0');
+ setFormat(wsGroups,4,4,groupRows.length-1,'#,##0');
+ setFormat(wsGroups,5,4,groupRows.length-1,'#,##0.###');
+ setFormat(wsGroups,6,4,groupRows.length-1,'#,##0.###');
+ const safeYear=String(year);
+ XLSX.writeFile(wb,'Ke_hoach_BHLD_'+safeYear+'_Q'+quarter+'.xlsx');
+ toast('Đã tạo file Excel kế hoạch '+quarterLabel+'/'+year+'.');
 }
 async function savePpePlanUnitAllocations(){
  if(!ppePlanDraftId){toast('Hãy lưu kế hoạch trước.');return}
