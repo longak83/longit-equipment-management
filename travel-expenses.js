@@ -133,11 +133,18 @@
   function parseInvoiceDate(value) {
     const s = String(value || "").trim();
     if (!s) return null;
-    let m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-    if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
-    m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-    if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
-    return null;
+    let year, month, day;
+    let match = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+    if (match) {
+      day = Number(match[1]); month = Number(match[2]); year = Number(match[3]);
+    } else {
+      match = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (!match) return null;
+      year = Number(match[1]); month = Number(match[2]); day = Number(match[3]);
+    }
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+    return String(year).padStart(4, "0") + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
   }
 
   function dateForDisplay(value) {
@@ -898,10 +905,16 @@
         throw new Error("File JSON không đúng cấu trúc dữ liệu bản Công tác phí local.");
       }
       const m = Object.assign(defaultMeta(), legacy.meta || {});
-      const year = new Date().getFullYear();
+      const legacyText = [m.paymentContent, m.wordBasis, m.workDetail].join(" ");
+      const yearMatch = legacyText.match(/\b(20\d{2})\b/);
+      const quarterMatch = legacyText.match(/quý\s*(iv|iii|ii|i|[1-4])/i);
+      const quarterNames = { i: 1, ii: 2, iii: 3, iv: 4 };
+      const year = yearMatch ? Number(yearMatch[1]) : new Date().getFullYear();
+      const quarterToken = quarterMatch ? quarterMatch[1].toLowerCase() : null;
+      const quarter = quarterToken ? (quarterNames[quarterToken] || Number(quarterToken)) : Math.floor(new Date().getMonth() / 3) + 1;
       const batchResult = await client.from("travel_expense_batches").insert({
         title: m.paymentContent || "Hồ sơ công tác phí nhập từ bản local",
-        period_year: year, period_quarter: Math.floor(new Date().getMonth() / 3) + 1,
+        period_year: year, period_quarter: quarter,
         status: "draft", advance_amount: Math.max(0, number(legacy.advanceAmount)),
         include_gdd: legacy.includeGdd !== false,
         default_gdd_rate: Math.max(0, number(legacy.defaultGddRate) || 120000),
