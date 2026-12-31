@@ -16,6 +16,7 @@ Set these variables in the hosting provider:
 - `CORS_ORIGINS`: comma-separated allowed browser origins. Default includes the Longit GitHub Pages origin.
 - `MAX_IMPORT_FILE_BYTES`: optional per-file size cap; default 20 MB.
 - `MAX_IMPORT_TOTAL_BYTES`: optional request size cap; default 40 MB.
+- `MAX_IMPORT_FILES`: optional file-count cap; default 50 files per request.
 
 The API verifies each caller against Supabase Auth and checks that their role is `admin` or `editor`. Data access and writes remain protected by Supabase RLS.
 
@@ -37,6 +38,6 @@ All three require `Authorization: Bearer <Supabase access token>`.
 
 ## Notes
 
-- PDF files are read using their embedded XML or selectable text layer. Scanned image PDFs are flagged for manual entry; this service does not perform OCR.
+- PDF files are read using their embedded XML or selectable text layer. Scanned image PDFs are flagged for manual entry; this service does not perform OCR. ZIP/XLSX containers are checked for nested archive depth, entry count, path traversal and expanded size before parsing.
 - The Word document intentionally preserves the source app's behavior: it contains only the food/meal invoices.
 - Keep the API on HTTPS and restrict CORS to the actual Longit origin(s).
