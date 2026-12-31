@@ -255,8 +255,9 @@ drop policy if exists "travel expense writers insert attachments" on public.trav
 create policy "travel expense writers insert attachments" on public.travel_expense_attachments
 for insert to authenticated with check (public.travel_expense_batch_editable(batch_id) and uploaded_by = auth.uid());
 drop policy if exists "travel expense admins delete attachments" on public.travel_expense_attachments;
-create policy "travel expense admins delete attachments" on public.travel_expense_attachments
-for delete to authenticated using (public.current_user_role() = 'admin');
+drop policy if exists "travel expense writers delete draft attachments" on public.travel_expense_attachments;
+create policy "travel expense writers delete draft attachments" on public.travel_expense_attachments
+for delete to authenticated using (public.travel_expense_batch_editable(batch_id));
 
 drop policy if exists "travel expense writers read exports" on public.travel_expense_exports;
 create policy "travel expense writers read exports" on public.travel_expense_exports
