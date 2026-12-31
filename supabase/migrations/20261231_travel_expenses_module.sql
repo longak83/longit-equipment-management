@@ -343,9 +343,16 @@ for update to authenticated using (
   )
 );
 drop policy if exists "travel expense admins delete files" on storage.objects;
-create policy "travel expense admins delete files" on storage.objects
+drop policy if exists "travel expense writers delete draft files" on storage.objects;
+create policy "travel expense writers delete draft files" on storage.objects
 for delete to authenticated using (
-  bucket_id = 'travel-expense-files' and public.current_user_role() = 'admin'
+  bucket_id = 'travel-expense-files'
+  and public.has_write_access()
+  and exists (
+    select 1 from public.travel_expense_batches b
+    where b.id::text = split_part(name, '/', 1)
+      and (b.status = 'draft' or public.current_user_role() = 'admin')
+  )
 );
 
 commit;
