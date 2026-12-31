@@ -1,0 +1,74 @@
+/* Longit – Travel Expenses */
+#travelExpenses .te-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 20px}
+#travelExpenses .te-page-head h2{margin:0 0 5px;color:#1e3552;font-size:23px;font-weight:760;letter-spacing:-.5px}
+#travelExpenses .te-page-head p{margin:0;color:#718198;font-size:13px}
+#travelExpenses .te-eyebrow{margin:10px 0 5px;color:#7790aa;font-size:10px;font-weight:800;letter-spacing:1.05px}
+#travelExpenses .te-actions,.te-head-actions,.te-form-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#travelExpenses .te-list-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#travelExpenses .te-list-tools .toolbar{flex:1;margin:0}
+#travelExpenses .te-list-tools .input{min-width:150px}
+#travelExpenses .te-list-summary{font-size:12px;color:#718198;font-weight:650;white-space:nowrap}
+#travelExpenses .te-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#travelExpenses .te-form-grid .field.full{grid-column:1/-1}
+#travelExpenses .te-entry-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;align-items:end;padding:13px;border:1px solid #e7edf4;border-radius:12px;background:#f9fbfd}
+#travelExpenses .te-entry-form .field.full{grid-column:1/-1}
+#travelExpenses .te-form-actions{grid-column:1/-1;justify-content:flex-end}
+#travelExpenses .te-summary-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+#travelExpenses .te-summary-grid.te-summary-small{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+#travelExpenses .te-stat{display:flex;flex-direction:column;gap:7px;min-width:0;padding:14px 15px;border:1px solid #e4ebf3;border-radius:12px;background:#fff;box-shadow:0 5px 16px rgba(23,48,78,.035)}
+#travelExpenses .te-stat span{color:#78899e;font-size:10px;font-weight:800;letter-spacing:.55px}
+#travelExpenses .te-stat b{color:#1f3d60;font-size:19px;font-weight:780;letter-spacing:-.35px;overflow-wrap:anywhere}
+#travelExpenses .te-stat.is-good{border-color:#d8ede2;background:#f4fbf7}
+#travelExpenses .te-stat.is-warning{border-color:#f2e2c6;background:#fffaf1}
+#travelExpenses .te-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:12px}
+#travelExpenses .te-detail-head h2{margin:0 0 4px;color:#1f3550;font-size:21px;font-weight:750}
+#travelExpenses .te-detail-head p{margin:0}
+#travelExpenses .te-head-actions{justify-content:flex-end}
+#travelExpenses .te-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
+#travelExpenses .te-tabs .btn{white-space:nowrap}
+#travelExpenses .te-note{margin-top:11px;padding:10px 12px;border:1px solid #e6edf4;border-radius:9px;background:#f7f9fc;color:#667990;font-size:12px}
+#travelExpenses .te-gdd-desc{margin-top:9px;padding:10px 12px;border-radius:9px;background:#f5f8fc;color:#355575;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-line}
+#travelExpenses .te-check{display:flex;align-items:center;gap:9px;margin-top:14px;color:#344a63;font-size:12px;font-weight:600}
+#travelExpenses .te-check input{width:16px;height:16px;accent-color:#2867ad}
+#travelExpenses .te-reconcile{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#travelExpenses .te-reconcile>div{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #e7edf4;border-radius:10px;background:#fbfcfe}
+#travelExpenses .te-reconcile span{color:#76889e;font-size:11px}
+#travelExpenses .te-reconcile b{color:#253e5b;font-size:15px}
+#travelExpenses .te-number{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#travelExpenses .te-inline-number{width:94px;min-width:80px;text-align:right}
+#travelExpenses .te-import-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+#travelExpenses .te-import-controls .input[type=file]{flex:1;min-width:220px}
+#travelExpenses .te-template-list{display:grid;gap:8px}
+#travelExpenses .te-template{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e7edf4;border-radius:10px;background:#fbfcfe}
+#travelExpenses .te-template>div{display:flex;gap:6px;flex-wrap:wrap}
+#travelExpenses .te-file-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #edf1f5}
+#travelExpenses .te-file-row:last-child{border-bottom:0}
+#travelExpenses .te-file-row>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#travelExpenses .te-file-row b{font-size:12px;overflow-wrap:anywhere}
+#travelExpenses .te-file-row small{font-size:11px;color:#7d8da0}
+#travelExpenses .te-file-row .btn{flex:0 0 auto}
+#travelExpenses .te-empty-sub{margin-top:5px;color:#8997a7;font-size:11px}
+#travelExpenses .notice{white-space:pre-line}
+#travelExpenses .tablewrap{margin-top:8px}
+#travelExpenses .te-legacy-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#travelExpenses .te-legacy-tools label{font-size:12px;color:#718198}
+#travelExpenses .te-legacy-tools input{max-width:300px}
+@media(max-width:1100px){
+ #travelExpenses .te-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ #travelExpenses .te-page-head,#travelExpenses .te-detail-head{align-items:stretch;flex-direction:column}
+ #travelExpenses .te-page-head .btn{width:100%}
+ #travelExpenses .te-form-grid,#travelExpenses .te-entry-form{grid-template-columns:1fr}
+ #travelExpenses .te-form-grid .field.full,#travelExpenses .te-entry-form .field.full{grid-column:auto}
+ #travelExpenses .te-form-actions{justify-content:stretch}
+ #travelExpenses .te-form-actions .btn{flex:1}
+ #travelExpenses .te-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #travelExpenses .te-summary-grid.te-summary-small{grid-template-columns:1fr 1fr}
+ #travelExpenses .te-stat{padding:11px}
+ #travelExpenses .te-stat b{font-size:16px}
+ #travelExpenses .te-reconcile{grid-template-columns:1fr}
+ #travelExpenses .te-head-actions{justify-content:flex-start}
+ #travelExpenses .te-file-row{align-items:flex-start;flex-direction:column}
+ #travelExpenses .te-file-row .btn{width:100%}
+}
