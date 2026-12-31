@@ -561,7 +561,7 @@
       fields.map(([key, label, type]) => {
         const full = ["paymentContent","wordBasis","workDetail"].includes(key) ? " full" : "";
         if (type === "textarea") return '<label class="field' + full + '">' + label + '<textarea class="input" rows="2" data-te-meta="' + key + '" ' + (readOnly() ? "disabled" : "") + '>' + esc(m[key] || "") + '</textarea></label>';
-        return '<label class="field' + full + '">' + label + '<input class="input" type="' + (type === "date" ? "date" : "text") + '" data-te-meta="' + key + '" value="' + esc(m[key] || "") + '" ' + (readOnly() ? "disabled" : "") + '></label>';
+        return '<label class="field' + full + '">' + label + '<input class="input" type="text" data-te-meta="' + key + '" value="' + esc(m[key] || "") + '" placeholder="' + (type === "date" ? "dd/mm/yyyy hoặc ngày ... tháng ... năm ..." : "") + '" ' + (readOnly() ? "disabled" : "") + '></label>';
       }).join("") +
       '</div><div class="te-form-actions"><button class="btn primary" id="teSaveMetaBtn" ' + (readOnly() ? "disabled" : "") + '>Lưu nội dung & người ký</button></div></div>' +
       '<div class="panel"><div class="panelhead"><h3>Mẫu nội dung đã lưu</h3></div><div id="teTemplateList">Đang tải mẫu…</div></div>';
@@ -804,13 +804,12 @@
     if (readOnly()) return;
     const selected = stagedItems.filter((x) => x._checked);
     if (!selected.length) return;
-    if ($te("teReplaceInvoices").checked && !confirm("Thay thế toàn bộ hóa đơn hiện tại bằng dữ liệu vừa import?")) return;
+    const replace = $te("teReplaceInvoices").checked;
+    if (replace && !confirm("Thay thế danh sách hóa đơn hiện tại? Hóa đơn cũ chỉ bị xóa sau khi dữ liệu mới và file gốc đã lưu thành công.")) return;
+    const oldIds = replace ? invoices.map((x) => x.id) : [];
+    const insertedIds = [];
     const uploadedPaths = [];
     try {
-      if ($te("teReplaceInvoices").checked) {
-        const result = await client.from("travel_expense_invoices").delete().eq("batch_id", currentBatch.id);
-        if (result.error) throw result.error;
-      }
       const payload = selected.map((x, i) => ({
         batch_id: currentBatch.id, category: ["food","ticket","hotel"].includes(x.category) ? x.category : "food",
         invoice_number: x.number || null, invoice_date: parseInvoiceDate(x.date),
@@ -818,11 +817,13 @@
         subtotal: Math.round(number(x.subtotal)), vat: Math.round(number(x.vat)),
         total: Math.round(number(x.total)), note: x.note || null,
         source_filename: x.source_filename || x.source_info || null,
-        source_info: x.source_info || null, sort_order: ($te("teReplaceInvoices").checked ? 0 : invoices.length) + i,
+        source_info: x.source_info || null, sort_order: (replace ? 0 : invoices.length) + i,
         created_by: session.user.id
       }));
-      const inserted = await client.from("travel_expense_invoices").insert(payload);
+      const inserted = await client.from("travel_expense_invoices").insert(payload).select("id");
       if (inserted.error) throw inserted.error;
+      insertedIds.push(...(inserted.data || []).map((x) => x.id));
+
       for (const file of stagedFiles) {
         const path = currentBatch.id + "/attachments/" + crypto.randomUUID() + "_" + safeFileName(file.name);
         const upload = await client.storage.from(BUCKET).upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
@@ -835,14 +836,23 @@
         });
         if (row.error) throw row.error;
       }
-      stagedItems = []; stagedFiles = [];
+
+      if (oldIds.length) {
+        const deleted = await client.from("travel_expense_invoices").delete().in("id", oldIds);
+        if (deleted.error) throw new Error("Đã lưu dữ liệu mới nhưng chưa xóa được hóa đơn cũ: " + deleted.error.message);
+      }
+      stagedItems = [];
+      stagedFiles = [];
       await reloadBatchChildren();
       activeTab = "invoices";
       renderBatchDetail();
       notify("Đã nạp " + selected.length + " hóa đơn và lưu file gốc.");
     } catch (error) {
+      if (insertedIds.length) await client.from("travel_expense_invoices").delete().in("id", insertedIds);
       if (uploadedPaths.length) await client.storage.from(BUCKET).remove(uploadedPaths);
-      notify("Import chưa hoàn tất: " + error.message + ". Hãy kiểm tra danh sách trước khi thử lại.");
+      await reloadBatchChildren();
+      renderBatchDetail();
+      notify("Import chưa hoàn tất: " + error.message + ". Hóa đơn cũ được giữ lại nếu thay thế chưa hoàn tất.");
     }
   }
 
