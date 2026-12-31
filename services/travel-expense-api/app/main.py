@@ -127,7 +127,7 @@ def validate_zip_bundle(raw_bytes: bytes) -> None:
                     raise HTTPException(status_code=413, detail="ZIP chứa quá nhiều tệp (giới hạn 300).")
                 if info.is_dir():
                     continue
-                normalized = info.filename.replace("\\\\", "/")
+                normalized = info.filename.replace("\\", "/")
                 parts = [part for part in normalized.split("/") if part not in ("", ".")]
                 if normalized.startswith("/") or ".." in parts or any(":" in part for part in parts):
                     raise HTTPException(status_code=400, detail="ZIP chứa đường dẫn tệp không an toàn.")
