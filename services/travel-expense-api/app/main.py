@@ -20,6 +20,7 @@ SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "")
 MAX_FILE_BYTES = int(os.getenv("MAX_IMPORT_FILE_BYTES", str(20 * 1024 * 1024)))
 MAX_TOTAL_BYTES = int(os.getenv("MAX_IMPORT_TOTAL_BYTES", str(40 * 1024 * 1024)))
+MAX_IMPORT_FILES = int(os.getenv("MAX_IMPORT_FILES", "50"))
 ALLOWED_EXTENSIONS = {".pdf", ".xml", ".zip", ".xlsx", ".xlsm", ".csv", ".tsv", ".txt"}
 
 origins = [
@@ -150,6 +151,8 @@ async def import_preview(
 ) -> dict[str, Any]:
     if not files:
         raise HTTPException(status_code=400, detail="Chưa chọn tệp cần đọc.")
+    if len(files) > MAX_IMPORT_FILES:
+        raise HTTPException(status_code=413, detail=f"Chỉ được import tối đa {MAX_IMPORT_FILES} tệp mỗi lần.")
 
     total_bytes = 0
     all_items: list[dict[str, Any]] = []
@@ -173,7 +176,7 @@ async def import_preview(
                 detail=f"Tổng dung lượng tệp vượt quá {MAX_TOTAL_BYTES // (1024 * 1024)} MB.",
             )
 
-        if extension == ".zip":
+        if extension in {".zip", ".xlsx", ".xlsm"}:
             validate_zip_bundle(raw)
         items, errors = import_uploaded_file(filename, raw)
         for item in items:
