@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import os
 import re
+import io
+import zipfile
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -105,6 +107,42 @@ async def health() -> dict[str, Any]:
     }
 
 
+def validate_zip_bundle(raw_bytes: bytes) -> None:
+    """Bound nested ZIP parsing and reject unsafe archive paths before the legacy parser reads them."""
+    pending = [(raw_bytes, 0)]
+    entry_count = 0
+    expanded_bytes = 0
+    while pending:
+        archive_bytes, depth = pending.pop()
+        if depth > 4:
+            raise HTTPException(status_code=400, detail="ZIP lồng quá 4 cấp, từ chối xử lý.")
+        try:
+            archive = zipfile.ZipFile(io.BytesIO(archive_bytes))
+        except zipfile.BadZipFile as exc:
+            raise HTTPException(status_code=400, detail="Tệp ZIP bị lỗi hoặc không hợp lệ.") from exc
+        with archive:
+            for info in archive.infolist():
+                entry_count += 1
+                if entry_count > 300:
+                    raise HTTPException(status_code=413, detail="ZIP chứa quá nhiều tệp (giới hạn 300).")
+                if info.is_dir():
+                    continue
+                normalized = info.filename.replace("\\\\", "/")
+                parts = [part for part in normalized.split("/") if part not in ("", ".")]
+                if normalized.startswith("/") or ".." in parts or any(":" in part for part in parts):
+                    raise HTTPException(status_code=400, detail="ZIP chứa đường dẫn tệp không an toàn.")
+                if info.flag_bits & 0x1:
+                    raise HTTPException(status_code=400, detail="ZIP có tệp mã hóa; vui lòng giải nén và gửi tệp gốc.")
+                if info.file_size > 30 * 1024 * 1024:
+                    raise HTTPException(status_code=413, detail="Một tệp trong ZIP vượt quá 30 MB.")
+                expanded_bytes += info.file_size
+                if expanded_bytes > 80 * 1024 * 1024:
+                    raise HTTPException(status_code=413, detail="Tổng dung lượng giải nén ZIP vượt quá 80 MB.")
+                if info.filename.lower().endswith(".zip"):
+                    nested = archive.read(info)
+                    pending.append((nested, depth + 1))
+
+
 @app.post("/api/import/preview")
 async def import_preview(
     files: list[UploadFile] = File(...),
@@ -135,6 +173,8 @@ async def import_preview(
                 detail=f"Tổng dung lượng tệp vượt quá {MAX_TOTAL_BYTES // (1024 * 1024)} MB.",
             )
 
+        if extension == ".zip":
+            validate_zip_bundle(raw)
         items, errors = import_uploaded_file(filename, raw)
         for item in items:
             item["source_filename"] = filename
