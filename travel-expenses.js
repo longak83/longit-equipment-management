@@ -186,6 +186,14 @@
       const haystack = [b.title, b.org_unit_name, b.department_name, b.period_year, b.period_quarter].join(" ").toLocaleLowerCase("vi-VN");
       return (!q || haystack.includes(q)) && (!year || String(b.period_year) === year);
     });
+    const yearSelect = $te("teYearFilter");
+    if (yearSelect) {
+      const selectedYear = yearSelect.value;
+      const years = Array.from(new Set([new Date().getFullYear(), ...batches.map((b) => Number(b.period_year))]))
+        .filter((y) => Number.isInteger(y)).sort((a, b) => b - a);
+      yearSelect.innerHTML = '<option value="">Tất cả năm</option>' + years.map((y) => '<option value="' + y + '">' + y + '</option>').join("");
+      yearSelect.value = years.includes(Number(selectedYear)) ? selectedYear : "";
+    }
     const summary = $te("teListSummary");
     if (summary) summary.textContent = filtered.length + " hồ sơ";
     if (!filtered.length) {
@@ -225,12 +233,26 @@
     if (!title || !Number.isInteger(year) || year < 2000 || year > 2200 || ![1, 2, 3, 4].includes(quarter) || !Number.isFinite(advance) || advance < 0) {
       return notify("Vui lòng nhập tên hồ sơ, năm, quý và tạm ứng hợp lệ.");
     }
+    let initialMeta = defaultMeta();
+    let includeGdd = true;
+    let defaultRate = 120000;
+    const previous = await client.from("travel_expense_batches")
+      .select("meta,include_gdd,default_gdd_rate")
+      .order("updated_at", { ascending: false }).limit(1).maybeSingle();
+    if (!previous.error && previous.data) {
+      const stableKeys = ["companyLine1","companyLine2","bkCode","unitFood","unitTravel","wordTitle","wordRecipient","preparer","preparerRole","unitHead","chiefAcc","director","location"];
+      stableKeys.forEach((key) => {
+        if (previous.data.meta && previous.data.meta[key]) initialMeta[key] = previous.data.meta[key];
+      });
+      includeGdd = previous.data.include_gdd !== false;
+      defaultRate = Math.max(0, number(previous.data.default_gdd_rate) || 120000);
+    }
     const payload = {
       title, period_year: year, period_quarter: quarter,
       org_unit_name: $te("teBatchOrgUnit").value.trim() || null,
       department_name: $te("teBatchDepartment").value.trim() || null,
-      advance_amount: Math.round(advance), include_gdd: true, default_gdd_rate: 120000,
-      status: "draft", meta: defaultMeta(), created_by: session.user.id, updated_by: session.user.id
+      advance_amount: Math.round(advance), include_gdd: includeGdd, default_gdd_rate: defaultRate,
+      status: "draft", meta: initialMeta, created_by: session.user.id, updated_by: session.user.id
     };
     const result = await client.from("travel_expense_batches").insert(payload).select().single();
     if (result.error) return notify("Không tạo được hồ sơ: " + result.error.message);
