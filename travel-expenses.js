@@ -436,13 +436,13 @@
       invoice_date: $te("teInvDate").value || null,
       description: $te("teInvDescription").value.trim() || (category === "food" ? "Hóa đơn ăn uống" : category === "ticket" ? "Vé tàu/xe" : "Phòng nghỉ"),
       cost_code: $te("teInvCode").value.trim() || null,
-      subtotal, vat, total, note: $te("teInvNote").value.trim() || null,
-      created_by: session.user.id
+      subtotal, vat, total, note: $te("teInvNote").value.trim() || null
     };
     let result;
     if (editingInvoiceId) {
       result = await client.from("travel_expense_invoices").update(payload).eq("id", editingInvoiceId).select().single();
     } else {
+      payload.created_by = session.user.id;
       payload.sort_order = invoices.length;
       result = await client.from("travel_expense_invoices").insert(payload).select().single();
     }
@@ -689,9 +689,16 @@
     const rows = kind === "attachment" ? attachments : exportsList;
     const row = rows.find((x) => x.id === id);
     if (!row) return;
-    const result = await client.storage.from(BUCKET).createSignedUrl(row.storage_path, 300);
-    if (result.error) return notify("Không tạo được liên kết tải file: " + result.error.message);
-    window.open(result.data.signedUrl, "_blank", "noopener");
+    const result = await client.storage.from(BUCKET).download(row.storage_path);
+    if (result.error) return notify("Không tải được file: " + result.error.message);
+    const url = URL.createObjectURL(result.data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = row.original_filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
   async function exportDocument(type) {
@@ -736,7 +743,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
       await reloadBatchChildren();
       renderBatchDetail();
       notify("Đã xuất và lưu " + filename + ".");
@@ -816,6 +823,7 @@
     if (replace && !confirm("Thay thế danh sách hóa đơn hiện tại? Hóa đơn cũ chỉ bị xóa sau khi dữ liệu mới và file gốc đã lưu thành công.")) return;
     const oldIds = replace ? invoices.map((x) => x.id) : [];
     const insertedIds = [];
+    const attachmentIds = [];
     const uploadedPaths = [];
     try {
       const payload = selected.map((x, i) => ({
@@ -841,8 +849,9 @@
           batch_id: currentBatch.id, original_filename: file.name, storage_path: path,
           content_type: file.type || "application/octet-stream", file_size: file.size,
           source_kind: "invoice", uploaded_by: session.user.id
-        });
+        }).select("id").single();
         if (row.error) throw row.error;
+        attachmentIds.push(row.data.id);
       }
 
       if (oldIds.length) {
@@ -857,6 +866,7 @@
       notify("Đã nạp " + selected.length + " hóa đơn và lưu file gốc.");
     } catch (error) {
       if (insertedIds.length) await client.from("travel_expense_invoices").delete().in("id", insertedIds);
+      if (attachmentIds.length) await client.from("travel_expense_attachments").delete().in("id", attachmentIds);
       if (uploadedPaths.length) await client.storage.from(BUCKET).remove(uploadedPaths);
       await reloadBatchChildren();
       renderBatchDetail();
