@@ -242,7 +242,7 @@ create policy "travel expense writers create templates" on public.travel_expense
 for insert to authenticated with check (public.has_write_access() and created_by = auth.uid());
 drop policy if exists "travel expense writers update templates" on public.travel_expense_templates;
 create policy "travel expense writers update templates" on public.travel_expense_templates
-for update to authenticated using (public.has_write_access())
+for update to authenticated using (public.has_write_access() and created_by = auth.uid())
 with check (public.has_write_access() and created_by = auth.uid());
 drop policy if exists "travel expense admins delete templates" on public.travel_expense_templates;
 create policy "travel expense admins delete templates" on public.travel_expense_templates
@@ -285,8 +285,13 @@ values (
     'text/xml',
     'application/zip',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-excel.sheet.macroEnabled.12',
     'application/vnd.ms-excel',
     'text/csv',
+    'text/tab-separated-values',
+    'text/plain',
+    'image/jpeg',
+    'image/png',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     'application/octet-stream'
@@ -300,19 +305,42 @@ on conflict (id) do update set
 drop policy if exists "travel expense files read" on storage.objects;
 create policy "travel expense files read" on storage.objects
 for select to authenticated using (
-  bucket_id = 'travel-expense-files' and public.has_write_access()
+  bucket_id = 'travel-expense-files'
+  and public.has_write_access()
+  and exists (
+    select 1 from public.travel_expense_batches b
+    where b.id::text = split_part(name, '/', 1)
+  )
 );
 drop policy if exists "travel expense files insert" on storage.objects;
 create policy "travel expense files insert" on storage.objects
 for insert to authenticated with check (
-  bucket_id = 'travel-expense-files' and public.has_write_access()
+  bucket_id = 'travel-expense-files'
+  and public.has_write_access()
+  and exists (
+    select 1 from public.travel_expense_batches b
+    where b.id::text = split_part(name, '/', 1)
+      and (b.status = 'draft' or public.current_user_role() = 'admin')
+  )
 );
 drop policy if exists "travel expense files update" on storage.objects;
 create policy "travel expense files update" on storage.objects
 for update to authenticated using (
-  bucket_id = 'travel-expense-files' and public.has_write_access()
+  bucket_id = 'travel-expense-files'
+  and public.has_write_access()
+  and exists (
+    select 1 from public.travel_expense_batches b
+    where b.id::text = split_part(name, '/', 1)
+      and (b.status = 'draft' or public.current_user_role() = 'admin')
+  )
 ) with check (
-  bucket_id = 'travel-expense-files' and public.has_write_access()
+  bucket_id = 'travel-expense-files'
+  and public.has_write_access()
+  and exists (
+    select 1 from public.travel_expense_batches b
+    where b.id::text = split_part(name, '/', 1)
+      and (b.status = 'draft' or public.current_user_role() = 'admin')
+  )
 );
 drop policy if exists "travel expense admins delete files" on storage.objects;
 create policy "travel expense admins delete files" on storage.objects
