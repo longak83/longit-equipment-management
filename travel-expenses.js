@@ -79,6 +79,14 @@
     return response;
   }
 
+  function roundLikePython(value) {
+    const floor = Math.floor(value);
+    const fraction = value - floor;
+    if (fraction < 0.5) return floor;
+    if (fraction > 0.5) return floor + 1;
+    return floor % 2 === 0 ? floor : floor + 1;
+  }
+
   function computeGdd() {
     const groups = new Map();
     let total = 0;
@@ -86,7 +94,7 @@
     travelers.forEach((t) => {
       const days = number(t.days);
       const rate = number(t.daily_rate);
-      total += Math.round(days * rate);
+      total += roundLikePython(days * rate);
       daysTotal += days;
       const key = days + "|" + rate;
       if (!groups.has(key)) groups.set(key, { count: 0, days, rate });
