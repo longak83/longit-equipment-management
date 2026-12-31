@@ -135,3 +135,32 @@
 4. Nếu nhân viên trong snapshot được điều chuyển khi kế hoạch còn ở trạng thái nháp/đang rà soát, hệ thống tự tạo một mục trong phần **Rà soát nhân sự có điều chuyển** của kế hoạch.
 5. Người dùng có thể ghi nhận một trong ba phương án: giữ tại đơn vị cũ, chuyển theo đơn vị mới hoặc hủy dòng cấp phát. Quyết định được lưu cùng người xử lý và thời điểm.
 6. **Lưu ý:** phiên bản này mới ghi nhận snapshot và quyết định rà soát; chưa tự động sửa số lượng hoặc phân bổ đã tính. Sau khi xử lý, cần kiểm tra và lưu lại số lượng/phân bổ trước khi chốt. Kế hoạch đã chốt không nhận cảnh báo điều chuyển mới và không bị tự động thay đổi.
+
+
+## 10. Phân hệ Công tác phí
+Phân hệ Công tác phí sử dụng cùng đăng nhập Longit và chỉ dành cho vai trò **Admin/Editor**.
+
+### Cơ sở dữ liệu và kho chứng từ
+1. Chạy migration `supabase/migrations/20261231_travel_expenses_module.sql` trong Supabase SQL Editor.
+2. Migration tạo các bảng hồ sơ công tác phí, hóa đơn, người đi công tác, mẫu nội dung, file đính kèm và lịch sử file đã xuất; bật RLS cho các bảng mới.
+3. Migration tạo bucket riêng tư `travel-expense-files` để lưu PDF/XML/ZIP/Excel và file Word/Excel đã xuất. Không đưa tệp chứng từ thật vào GitHub.
+4. Chỉ Admin/Editor đọc và sửa hồ sơ; Editor chỉ sửa hồ sơ nháp. Admin có thể lưu trữ và quản trị hồ sơ.
+
+### Python API nhập và xuất chứng từ
+Frontend GitHub Pages không chạy Python. Dịch vụ API nằm tại `services/travel-expense-api` và cần được triển khai riêng bằng Docker:
+1. Tạo dịch vụ Docker từ thư mục `services/travel-expense-api`.
+2. Thiết lập biến môi trường:
+   - `SUPABASE_URL`: URL Supabase của Longit.
+   - `SUPABASE_ANON_KEY`: publishable/anon key công khai.
+   - `CORS_ORIGINS`: danh sách origin được phép, mặc định gồm `https://longak83.github.io`.
+3. Không cấu hình hoặc đưa service-role key vào dịch vụ này. API xác minh JWT và vai trò Admin/Editor bằng token người dùng; các thao tác lưu dữ liệu vẫn đi qua Supabase RLS.
+4. Sau khi có URL HTTPS của API, điền URL gốc vào `travel-expenses-config.js`:
+   ```js
+   window.LONGIT_TRAVEL_EXPENSE_API_URL = "https://<your-travel-expense-api-host>";
+   ```
+5. Triển khai lại GitHub Pages. Endpoint kiểm tra tình trạng: `GET /health`.
+
+### Chuyển dữ liệu từ bản local Antigravity
+Trong phân hệ **Công tác phí**, chọn file `data/app_data.json` từ máy tính để nhập dữ liệu đang làm thành một hồ sơ mới. Bản local cũ không bị xóa hoặc chỉnh sửa. Các file PDF/XML gốc cần được tải lên trong hồ sơ nếu muốn lưu trữ lâu dài trên Supabase Storage.
+
+**Giới hạn hiện tại:** PDF dạng ảnh scan không có lớp chữ/XML sẽ được cảnh báo để nhập bổ sung thủ công; dịch vụ không chạy OCR. Mẫu Word hiện giữ nguyên logic bản local: chỉ đưa hóa đơn ăn uống vào Giấy đề nghị thanh toán.
